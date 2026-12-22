@@ -71,7 +71,7 @@ function Head<T>({ column, sort, onSort }: { column: TableColumn<T>; sort: Sort;
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(""); }}>
       <span className="inline-flex items-center gap-1">
         <button type="button" onClick={() => onSort(nextSort(column, sort))} className="inline-flex h-8 items-center gap-1 rounded transition-colors hover:text-text">
-          {active && <span aria-hidden className="text-xs text-home">{sort.dir === "asc" ? "↑" : "↓"}</span>}{column.label}
+          {column.label}<SortMark dir={active ? sort.dir : undefined} />
         </button>
         {column.help && (
           <button type="button" aria-label={`Qué es ${column.label}`} aria-expanded={open !== ""} onClick={() => setOpen(open === "tap" ? "" : "tap")}
@@ -82,6 +82,14 @@ function Head<T>({ column, sort, onSort }: { column: TableColumn<T>; sort: Sort;
     </th>
   );
 }
+
+/** Doble flecha: la columna se puede ordenar. En la activa se enciende el sentido. */
+const SortMark = ({ dir }: { dir?: Sort["dir"] }) => (
+  <svg aria-hidden viewBox="0 0 8 12" width="7" height="11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M1.5 4.5 4 2l2.5 2.5" className={dir === "asc" ? "text-home" : dir ? "opacity-25" : "opacity-50"} />
+    <path d="M1.5 7.5 4 10l2.5-2.5" className={dir === "desc" ? "text-home" : dir ? "opacity-25" : "opacity-50"} />
+  </svg>
+);
 
 function Tip({ anchor, title, text }: { anchor: { current: HTMLElement | null }; title: string; text: string }) {
   const box = anchor.current?.getBoundingClientRect();

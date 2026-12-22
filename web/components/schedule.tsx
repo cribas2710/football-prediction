@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { dayKey, dayName, decimal, percent, shiftDay } from "@/lib/format";
+import { calendar } from "@/lib/calendar";
+import { dayName, decimal, percent, shiftDay } from "@/lib/format";
 import { useFavourites } from "@/lib/favourites";
 import { DEFAULT_LEAGUE, leagueByCode, leagueBySlug } from "@/lib/leagues";
 import { isFinished, type Result } from "@/lib/stats";
@@ -33,19 +34,14 @@ export function Schedule({ matches, form, renderedAt }: { matches: Match[]; form
 
   const leagues = [...new Set(matches.map((m) => m.season.competition.code))].map(leagueByCode);
   const pool = slug ? matches.filter((m) => leagueByCode(m.season.competition.code).slug === slug) : matches;
-  const dayOf = (m: Match) => dayKey(m.kickoff_at, zone);
+  const { dayOf, byDay, days, byRound, rounds, nextDay: comingDay, nextRound: comingRound } = calendar(pool, today, zone);
 
   // Por fecha
-  const byDay = Map.groupBy(pool, dayOf);
-  const days = [...byDay.keys()].sort();
-  const day = chosenDay ?? days.find((d) => d >= today) ?? days.at(-1) ?? today;
+  const day = chosenDay ?? comingDay;
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(day, i - 3));
 
   // Por jornada
-  const byRound = Map.groupBy(pool.filter((m) => m.matchday !== null), (m) => m.matchday!);
-  const rounds = [...byRound.keys()].sort((a, b) => a - b);
-  // La jornada con el proximo partido en su fecha: un aplazado no la retrasa.
-  const round = chosenRound ?? pool.find((m) => dayOf(m) >= today && m.matchday)?.matchday ?? rounds.at(-1) ?? 1;
+  const round = chosenRound ?? comingRound;
   const roundMatches = byRound.get(round) ?? [];
   const roundDays = [...new Set(roundMatches.map(dayOf))].sort();
   const span = (list: Match[]) => {

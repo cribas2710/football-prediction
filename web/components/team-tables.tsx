@@ -61,7 +61,7 @@ export function Standings({ rows, league }: { rows: TeamStats[]; league: string 
   const [all, setAll] = useState(false);
   return (
     <Panel title={`Clasificación — ${league}`} note={note(["xg"]) && "xG: datos simulados"} action={toggle}>
-      <DataTable rows={all ? sorted : sorted.slice(0, 10)} columns={columns} lead={[TEAM]} defaultKey="pos" sort={sort} onSort={setSort}
+      <DataTable rows={all ? sorted : sorted.slice(0, 10)} columns={columns} lead={[TEAM, { label: "Últimos 5", className: "max-[1400px]:hidden", cell: (r) => <Form results={r.form} small /> }]} defaultKey="pos" sort={sort} onSort={setSort}
         rowKey={(r) => r.team.id} caption={`Clasificación de ${league}`} />
       {rows.length > 10 && (
         <button type="button" onClick={() => setAll(!all)} className="h-10 w-full border-t border-white/[0.06] text-[13px] font-medium text-soft transition-colors hover:bg-raised hover:text-text">

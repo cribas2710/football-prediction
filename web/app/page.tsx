@@ -14,7 +14,7 @@ export default async function Home() {
   const main = upcoming.filter((m) => m.matchday === upcoming[0]?.matchday).toSorted((a, b) => total(b) - total(a))[0];
   return (
     <HomeBoard rows={rows.filter((r) => r.played)} players={getPlayers()} renderedAt={new Date().toISOString()}
-      matches={season.filter((m) => m.status !== "finished").slice(0, 30)}
-      hero={main && <Hero match={main} players={[topScorer(main.home.name)?.name, topScorer(main.away.name)?.name]} />} />
+      matches={season}
+      hero={main && <Hero match={main} players={[topScorer(main.home.name), topScorer(main.away.name)]} />} />
   );
 }

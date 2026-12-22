@@ -12,7 +12,7 @@ import { Kit } from "./kit";
 export type Entry = { href: string; label: string; teams: Team[]; match?: { id: number; at: string; precise: boolean } };
 
 const TABS = [
-  ["/partidos", "Partidos"], ["/estadisticas", "Estadísticas"], ["/jugadores", "Jugadores"],
+  ["/", "Inicio"], ["/partidos", "Partidos"], ["/estadisticas", "Estadísticas"], ["/jugadores", "Jugadores"],
   ["/fantasy", "Fantasy"], ["/historial", "Historial"],
 ];
 
@@ -31,7 +31,7 @@ export function Header({ entries }: { entries: Entry[] }) {
         </Link>
         <nav aria-label="Principal" className="order-3 -mx-4 flex w-[calc(100%+2rem)] overflow-x-auto px-2 lg:order-none lg:mx-0 lg:w-auto lg:px-0">
           {TABS.map(([href, label]) => {
-            const active = path.startsWith(href);
+            const active = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined}
                 className={`flex h-10 items-center border-b-2 px-2 text-sm font-medium whitespace-nowrap transition-colors sm:px-3.5 lg:h-14 ${
