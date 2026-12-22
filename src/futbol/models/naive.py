@@ -5,6 +5,8 @@ from futbol.models.walk import Forecast
 class Naive:
     """Referencia minima: lo que ha pasado en la liga hasta hoy, sin mirar los equipos."""
 
+    learns_from_predictions = False
+
     def __init__(self) -> None:
         self.outcomes = [1, 1, 1]  # un partido de cada resultado, para no dar nunca un 0%
         self.over25 = [1, 1]

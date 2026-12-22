@@ -36,3 +36,16 @@ def test_separa_los_partidos_sin_publico():
 
     before, during, after = made("2020-03-09"), made("2020-06-17"), made("2021-08-13")
     assert backtest.without_crowd([before, during, after]) == [during]
+
+
+def test_evalua_los_mercados_de_goles():
+    when = datetime(2024, 8, 17, tzinfo=UTC)
+    made = [
+        Prediction((0.5, 0.3, 0.2), over25=0.6, btts=0.7,
+                   match=Match("PL", "2024-25", 1, "A", "B", when, "time", "finished", *goals))
+        for goals in [(2, 1), (3, 0), (1, 1)]
+    ]
+    p, happened = backtest.goal_market(made, ("2024-25",), "over25")
+    assert (p.tolist(), happened.tolist()) == ([0.6] * 3, [True, True, False])
+    p, happened = backtest.goal_market(made, ("2024-25",), "btts")
+    assert (p.tolist(), happened.tolist()) == ([0.7] * 3, [True, False, True])

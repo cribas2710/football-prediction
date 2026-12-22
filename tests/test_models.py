@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from futbol.model import Match
-from futbol.models import elo, naive, walk
+from futbol.models import elo, naive, poisson, walk
 
 START = datetime(2020, 8, 1, 15, 0, tzinfo=UTC)
 
@@ -25,7 +25,7 @@ def league(season="2020-21", start=0, teams="ABCDEF"):
             for i, (h, a) in enumerate(pairs)]
 
 
-MODELS = [naive.Naive, elo.Elo]
+MODELS = [naive.Naive, elo.Elo, poisson.Poisson]
 
 
 @pytest.mark.parametrize("model", MODELS)
@@ -152,3 +152,68 @@ def test_la_curva_favorece_a_quien_tiene_mas_puntos():
     curve = elo.Curve(-0.9, 0.2, 2.5)
     assert curve.probabilities(0.5)[0] > curve.probabilities(0)[0] > curve.probabilities(-0.5)[0]
     assert Counter(p > 0 for p in curve.probabilities(-3))[True] == 3
+
+
+def test_matriz_de_dos_poisson():
+    m = poisson.score_matrix(1.5, 1.0)
+    assert m.sum() == pytest.approx(1)
+    assert m[0, 0] == pytest.approx(np.exp(-2.5), rel=1e-4)
+    assert m[2, 1] == pytest.approx(1.5**2 / 2 * np.exp(-2.5), rel=1e-4)
+
+
+def test_todos_los_mercados_salen_de_la_matriz():
+    m = np.zeros((11, 11))
+    m[1, 0], m[1, 1], m[0, 3], m[2, 2] = 0.4, 0.3, 0.2, 0.1
+    f = poisson.markets(m)
+    assert f.outcome == pytest.approx((0.4, 0.4, 0.2))
+    assert (f.over25, f.btts) == pytest.approx((0.3, 0.4))
+
+
+def test_poisson_recupera_ataque_defensa_y_localia():
+    rng = np.random.default_rng(4)
+    names = "ABCDEFGH"
+    attack = dict(zip(names, rng.normal(0, 0.3, 8), strict=True))
+    defence = dict(zip(names, rng.normal(0, 0.3, 8), strict=True))
+    model = poisson.Poisson(poisson.Params(half_life=1e6, ridge=0.1, gap=0))
+    model.start_season({"PL": set(names)})
+    for i in range(400):
+        for h, a in [("A", "B"), ("C", "D"), ("E", "F"), ("G", "H")]:
+            h, a = rng.choice(list(names), 2, replace=False)
+            goals = (rng.poisson(np.exp(0.1 + 0.25 + attack[h] - defence[a])),
+                     rng.poisson(np.exp(0.1 + attack[a] - defence[h])))
+            model.observe(match(h, a, i, goals))
+    errors = []
+    for h, a in permutations(names, 2):
+        f = model.predict(h, a)
+        errors += [np.log(f.goals[0]) - (0.35 + attack[h] - defence[a]),
+                   np.log(f.goals[1]) - (0.1 + attack[a] - defence[h])]
+    assert np.abs(errors).max() < 0.2
+
+
+def test_poisson_equipo_sin_datos_empieza_en_la_media_de_su_division():
+    model = poisson.Poisson(poisson.Params(gap=0.2))
+    model.start_season({"PL": {"A", "B"}, "ELC": {"X"}})
+    premier, contra_ascendido = model.predict("A", "B"), model.predict("A", "X")
+    assert premier.goals[0] < contra_ascendido.goals[0]
+    assert premier.goals[1] > contra_ascendido.goals[1]
+
+
+def test_poisson_da_mas_peso_a_lo_reciente():
+    def trained(half_life):
+        model = poisson.Poisson(poisson.Params(half_life=half_life))
+        model.start_season({"PL": {"A", "B"}})
+        for day in range(20):
+            model.observe(match("A", "B", day, (0, 0)))
+        for day in range(400, 420):
+            model.observe(match("A", "B", day, (3, 0)))
+        return model.predict("A", "B").goals[0]
+
+    assert trained(100) > trained(10000)
+
+
+def test_la_hora_de_prediccion_se_puede_elegir():
+    """En vivo solo se predicen los partidos en ventana, con lo sabido ahora."""
+    past, due = match("A", "B", 0), match("A", "B", 20)
+    now = due.kickoff_at - timedelta(hours=1)
+    made = walk.walk_forward(poisson.Poisson(), [past, due], lambda m: now if m is due else None)
+    assert [p.match for p in made] == [due]

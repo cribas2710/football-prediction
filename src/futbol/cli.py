@@ -85,6 +85,13 @@ def cmd_compare(conn, client, now, run) -> None:
         print(line)
 
 
+def cmd_predict(conn, client, now, run) -> None:
+    from futbol import live  # numpy y scipy solo hacen falta aqui
+
+    run.rows = live.predict(conn, now, os.environ.get("GITHUB_SHA"))
+    print(f"{run.rows} predicciones guardadas")
+
+
 def cmd_odds(conn, client, now, run, manual: bool = False) -> None:
     run.rows = odds.capture(conn, client, secret("ODDS_API_KEY"), now, manual)
     print(f"{run.rows} precios guardados")
@@ -99,6 +106,7 @@ COMMANDS = {
     "sync": (cmd_sync, "actualiza la temporada actual con football-data.org"),
     "check": (cmd_check, "ejecuta los controles de calidad"),
     "compare": (cmd_compare, "contrasta marcadores entre las dos fuentes"),
+    "predict": (cmd_predict, "guarda las predicciones de los partidos en ventana"),
     "odds": (cmd_odds, "captura las cuotas de los partidos en ventana"),
     "odds-now": (cmd_odds_now, "captura las cuotas de la proxima jornada (unos 12 creditos)"),
 }

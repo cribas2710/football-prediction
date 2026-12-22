@@ -6,7 +6,7 @@ Actualizado: 22-dic-2026
 
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
 - **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
-- **Fase 2 (modelo base), en curso:** Elo supera con claridad a la referencia ingenua en validación (Log-Loss 0.9653 frente a 1.0645). Falta Poisson y el registro en vivo.
+- **Fase 2 (modelo base), en curso:** Elo y Poisson superan con claridad a la referencia en 1X2 (Log-Loss 0.965 y 0.964 frente a 1.065). En Over 2.5 y BTTS la mejora aún no está demostrada. Registro en vivo activado para la jornada del 26-dic.
 - Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
@@ -119,6 +119,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Guardar el correo de apifootball.com como prueba del permiso.
 - [x] Crear la cuenta gratuita en [football-data.org](https://www.football-data.org/client/register).
 - [x] Crear la cuenta gratuita en [The Odds API](https://the-odds-api.com/).
+- [ ] Decidir si la web muestra Poisson para todos los mercados (propuesta en el informe de la fase 2).
 - [ ] Elegir el nombre del proyecto (no bloquea).
 - [ ] Reunir las referencias visuales para la fase 3.
 
@@ -132,8 +133,8 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 1: comprobar la cobertura de cuotas.
 - [x] Fase 1: informe de calidad y preguntas de entrevista.
 - [x] Fase 2: referencia ingenua, Elo, pruebas de fuga y evaluación histórica.
-- [ ] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
-- [ ] Fase 2: registrar predicciones en vivo.
+- [x] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
+- [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
@@ -157,5 +158,5 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [docs/fase-0/0B-diseno-tecnico.md](docs/fase-0/0B-diseno-tecnico.md): arquitectura, base de datos, modelos y probabilidades por jugador.
 - [docs/fase-0/0C-producto.md](docs/fase-0/0C-producto.md): competidores, fantasy, roadmap, ideas y plan de la fase 1.
 - [docs/fase-1/informe-calidad.md](docs/fase-1/informe-calidad.md): qué datos tenemos, qué se comprueba y sus límites.
-- [docs/fase-2/modelo-base.md](docs/fase-2/modelo-base.md): resultados de la referencia ingenua y Elo.
+- [docs/fase-2/modelo-base.md](docs/fase-2/modelo-base.md): resultados de la referencia, Elo y Poisson.
 - [docs/decisiones.md](docs/decisiones.md): cada decisión con su motivo y alternativas.

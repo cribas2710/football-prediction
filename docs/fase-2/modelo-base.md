@@ -1,12 +1,14 @@
-# Fase 2: referencia ingenua y Elo
+# Fase 2: referencia ingenua, Elo y Poisson
 
-Fecha: 22-dic-2026. Estado: referencia y Elo terminados; falta Poisson.
+Fecha: 22-dic-2026. Estado: los tres modelos evaluados y registrándose en vivo.
 
-**Conclusión: Elo reemplaza a la referencia ingenua.** En validación baja el Log-Loss de 1.0645 a **0.9653**, y el intervalo del 95% de la mejora (0.0801 a 0.1184) no incluye el 0. Es la regla que fijamos antes de ver los datos.
+**Conclusión: Elo y Poisson superan con claridad a la referencia en 1X2, y entre ellos no hay un ganador demostrado.** En Over 2.5 y BTTS todavía no podemos afirmar que Poisson aporte. Detalle en [Poisson](#poisson).
+
+Elo reemplaza a la referencia ingenua: en validación baja el Log-Loss de 1.0645 a **0.9653**, y el intervalo del 95% de la mejora (0.0801 a 0.1184) no incluye el 0. Es la regla que fijamos antes de ver los datos.
 
 Esto **no** dice que Elo gane a las casas de apuestas. No tenemos cuotas históricas, así que esa comparación solo podrá hacerse en vivo.
 
-## Los dos modelos
+## Referencia y Elo
 
 **Referencia ingenua.** Da a todos los partidos la frecuencia pasada de la liga, algo como 45% local, 25% empate y 30% visitante. No sabe quién juega. Si un modelo no la supera, no sirve.
 
@@ -49,11 +51,46 @@ En validación, cuando Elo dijo:
 | Visitante, 20-30% | 346 | 24.8% | 24.6% |
 | Visitante, 30-40% | 298 | 34.8% | 39.6% |
 
-En general, sí. La mayor duda es el visitante en partidos igualados, que gana algo más de lo previsto. Con 298 casos puede ser azar; lo vigilaremos con Poisson.
+En general, sí. La mayor duda es el visitante en partidos igualados, que gana algo más de lo previsto. Con 298 casos puede ser azar; con Poisson la diferencia es menor (38.2% frente a 35.0%).
 
 ### Partidos sin público
 
 Entre junio de 2020 y mayo de 2021 el local ganó el 39.6% de 472 partidos, cuando Elo preveía el 45.6%. Su Log-Loss sube a 1.0192. Es un recordatorio de que el modelo falla cuando cambia algo que no conoce.
+
+## Poisson
+
+**Idea.** Cada equipo tiene un ataque y una defensa. Con ellos y la localía se calculan los goles esperados de cada lado, y de ahí una **matriz** con la probabilidad de cada marcador. 1X2, Over/Under y BTTS se suman desde esa misma matriz, así que nunca se contradicen.
+
+| Parámetro | Valor | Qué controla |
+|---|---|---|
+| `half_life` | 270 días | Un partido de hace 270 días pesa la mitad que uno de hoy |
+| `ridge` | 1 | Cuánto se acerca a la media un equipo con pocos datos |
+| `gap` | 0.6 | Distancia inicial entre Premier y Championship |
+
+Hubo dos búsquedas, ambas solo con desarrollo. En la primera los mejores valores quedaron en el borde, así que la segunda amplió el rango. Dos valores siguen en el borde, pero la ganancia ya era mínima. `--tune` repite la segunda.
+
+### Resultados en validación (1,520 partidos)
+
+| Mercado | Referencia | Elo | Poisson | Mejora de Poisson sobre la referencia (95%) | ¿Demostrada? |
+|---|---|---|---|---|---|
+| 1X2 | 1.0645 | 0.9653 | **0.9636** | 0.0819 a 0.1203 | Sí |
+| Over 2.5 | 0.6865 | — | **0.6756** | −0.0003 a 0.0220 | Casi, pero no |
+| BTTS | 0.6902 | — | **0.6871** | −0.0045 a 0.0105 | No |
+
+- **Contra Elo:** la diferencia en 1X2 es de 0.0016 a favor de Poisson, con un intervalo de −0.0034 a 0.0070. Incluye el 0. Según nuestra regla, Poisson **no** sustituye a Elo en 1X2.
+- **Over 2.5 y BTTS se quedan cortos:** en validación hubo más goles que en los años anteriores. Poisson preveía 54.4% de Over y ocurrió el 57.0%; en BTTS, 52.7% y 55.1%.
+- **Sin público** se adaptó mejor que Elo: 1.0060 frente a 1.0192.
+
+### Qué mostrar en la web (propuesta)
+
+Usar Poisson para todo, aunque no gane a Elo en 1X2: rinde al menos parecido y evita enseñar un 1X2 de un modelo y unos goles de otro que no cuadren. Over 2.5 y BTTS llevarían la etiqueta "en prueba". Se decide en la fase 3; mientras tanto se registran los tres.
+
+## Registro en vivo
+
+- Cada partido recibe una predicción por modelo unas 24 horas antes y otra en la última hora.
+- La base pone la hora y rechaza cualquier predicción de un partido ya empezado.
+- Nadie puede editar ni borrar una predicción con los permisos normales. Quien administra la base sí podría quitar el bloqueo; por eso la fase 4 añadirá la huella diaria en Git.
+- Cambiar los parámetros obliga a crear una versión nueva del modelo.
 
 ## Cómo evitamos mirar al futuro
 
@@ -77,4 +114,6 @@ No necesita claves: descarga una versión fija de openfootball. Dos ejecuciones 
 2. **¿Por qué no mezclar los partidos al azar?** Se entrenaría con partidos posteriores al que se predice. Aquí se avanza en el tiempo, como en el uso real.
 3. **¿Por qué remuestrear jornadas y no partidos?** Los partidos de una jornada comparten circunstancias. Tratarlos como independientes podría dar un intervalo demasiado estrecho.
 4. **¿Por qué incluir la Championship?** Para saber el nivel de los ascendidos. Sin ella, empezarían todos iguales.
-5. **¿Qué no puede hacer Elo?** No da marcadores, así que no sirve para Over/Under ni BTTS. Por eso sigue Poisson.
+5. **¿Qué no puede hacer Elo?** No da marcadores, así que no sirve para Over/Under ni BTTS. Para eso está Poisson.
+6. **¿Por qué no dices que Poisson es mejor que Elo?** Porque el intervalo de la diferencia incluye el 0. Con estos datos, la ventaja puede ser azar.
+7. **¿Qué supone Poisson que no es cierto del todo?** Que los goles de ambos equipos son independientes. Dixon-Coles, en la fase 5B, corrige los marcadores bajos.
