@@ -65,7 +65,7 @@ export function GoalsChart({ rows, each = false, title = "Goles reales vs goles 
 export function PressureChart({ rows, title = "Intensidad de presión (PPDA vs Field Tilt)", wide = true }: Props & { title?: string; wide?: boolean }) {
   const [x, y] = [range(rows.map((r) => r.fieldTilt), 1, 5), range(rows.map((r) => r.ppda), 1, 1)];
   return (
-    <Panel title={title} note={join(wide ? "" : "Arriba a la derecha, más dominio", note(["ppda", "fieldTilt"]))}>
+    <Panel title={title} note={note(["ppda", "fieldTilt"])}>
       <Plot wide={wide} x="Field Tilt (% de pases en el último tercio)" y="PPDA (arriba, menos: más presión)" reversed format="whole" domain={{ x, y }} ticks={{ x: steps(x, 5), y: steps(y, 1) }}
         middle={{ x: mean(rows.map((r) => r.fieldTilt)), y: mean(rows.map((r) => r.ppda)) }}
         corners={wide ? { topRight: "Presión asfixiante y dominio", bottomLeft: "Bloque bajo / Pasivo" } : {}}
