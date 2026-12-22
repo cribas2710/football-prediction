@@ -1,0 +1,60 @@
+import "server-only";
+import type { Match, Matrix, Probabilities, Team } from "./types.ts";
+
+const COLUMNS =
+  "id,matchday,kickoff_at,kickoff_precision,status,home_goals,away_goals," +
+  "home:teams!matches_home_team_id_fkey(id,name),away:teams!matches_away_team_id_fkey(id,name)," +
+  "season:seasons!inner(label,competition:competitions!inner(code,name))";
+const FORECAST = "p_home,p_draw,p_away,p_over25,p_btts,lambda_home,lambda_away";
+
+async function read<T>(path: string): Promise<T> {
+  const { SUPABASE_URL: url, SUPABASE_KEY: key } = process.env;
+  if (!url || !key) throw new Error("Faltan SUPABASE_URL o SUPABASE_KEY");
+  const response = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key }, next: { revalidate: 300 } });
+  if (!response.ok) throw new Error(`Supabase respondió ${response.status}`);
+  return response.json();
+}
+
+export async function getSeason(): Promise<Match[]> {
+  const [latest] = await read<{ label: string }[]>(
+    "seasons?select=label,competition:competitions!inner(code)&competition.code=eq.PL&order=label.desc&limit=1",
+  );
+  return read(
+    `matches?select=${COLUMNS},forecast:forecasts(${FORECAST})&season.label=eq.${latest.label}` +
+      "&season.competition.code=eq.PL&order=kickoff_at,id",
+  );
+}
+
+export async function getMatch(id: number) {
+  const [match] = await read<(Match & { forecast: (Probabilities & { score_matrix: Matrix }) | null })[]>(
+    `matches?select=${COLUMNS},forecast:forecasts(${FORECAST},score_matrix)&id=eq.${id}`,
+  );
+  return match ?? null;
+}
+
+/** Ultimos enfrentamientos entre dos equipos, en cualquier campo y division guardada. */
+export async function getMeetings(a: number, b: number, before: string): Promise<Match[]> {
+  const pair = (x: number, y: number) => `and(home_team_id.eq.${x},away_team_id.eq.${y})`;
+  return read(
+    `matches?select=${COLUMNS}&status=eq.finished&or=(${pair(a, b)},${pair(b, a)})` +
+      `&kickoff_at=lt.${encodeURIComponent(before)}&order=kickoff_at.desc&limit=5`,
+  );
+}
+
+type Live = Probabilities & { cutoff: "T-24h" | "T-1h"; created_at: string; match: Match };
+
+/** Historial oficial: predicciones guardadas antes del partido. Usa la mas cercana al inicio. */
+export async function getLiveHistory(): Promise<Match[]> {
+  const rows = await read<Live[]>(
+    `match_predictions?select=cutoff,created_at,${FORECAST},model:model_versions!inner(name),match:matches!inner(${COLUMNS})` +
+      "&model.name=eq.poisson&match.status=eq.finished&order=created_at",
+  );
+  const last = new Map<number, Match>();
+  for (const { match, ...forecast } of rows) last.set(match.id, { ...match, forecast });
+  return [...last.values()];
+}
+
+export const teamsOf = (matches: Match[]): Team[] =>
+  [...new Map(matches.flatMap((m) => [m.home, m.away]).map((t) => [t.id, t])).values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );

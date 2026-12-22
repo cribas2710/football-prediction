@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #050b1c;
+  --color-panel: #0b1630;
+  --color-raised: #142348;
+  --color-line: #1f3260;
+  --color-home: #3b82f6;
+  --color-action: #2563eb;
+  --color-away: #db6a2b;
+  --color-draw: #4a5f8f;
+  --color-text: #eaf1ff;
+  --color-soft: #9db0d6;
+  --font-sans: var(--font-saira), system-ui, sans-serif;
+  --radius-*: initial;
+  --breakpoint-xl: 77.5rem;
+}
+
+@layer base {
+  html { color-scheme: dark; scrollbar-color: var(--color-line) var(--color-ink); }
+  body { background: var(--color-ink); color: var(--color-text); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-stretch: 112%; font-weight: 700; letter-spacing: -0.01em; }
+  a, button, summary, select, input { -webkit-tap-highlight-color: transparent; }
+  button, summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-home); outline-offset: 2px; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* Esquina cortada: solo en acciones y en lo seleccionado. */
+@utility notch { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); }
+@utility figures { font-stretch: 78%; font-weight: 700; letter-spacing: -0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

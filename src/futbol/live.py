@@ -50,7 +50,7 @@ def predict(conn: psycopg.Connection, now: datetime, commit: str | None) -> int:
         if not due:
             continue
         if history is None:
-            history, trained_until = _load(conn, now)
+            history, trained_until = load_history(conn, now)
         model = spec["build"]()
         targets = {id(match): id_ for id_, match in history.items() if id_ in due}
 
@@ -84,7 +84,9 @@ def _register(conn: psycopg.Connection, name: str, spec: dict) -> int:
     return id_
 
 
-def _load(conn: psycopg.Connection, now: datetime) -> tuple[dict[int, Match], datetime]:
+def load_history(
+    conn: psycopg.Connection, now: datetime
+) -> tuple[dict[int, Match], datetime]:
     """Partidos con lo que se sabia en `now`: un resultado posterior figura como pendiente."""
     history, trained_until = {}, datetime(1970, 1, 1, tzinfo=UTC)
     for id_, *fields in conn.execute(

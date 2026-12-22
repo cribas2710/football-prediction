@@ -38,3 +38,9 @@ Estado `propuesta` = falta el "aprobado" del dueño.
 | 32 | 2026-12-22 | Registrar en vivo los tres modelos | Permite compararlos con partidos reales sin elegir ya | Solo uno | aceptada |
 | 33 | 2026-12-22 | Mostrar Poisson en todos los mercados, con Over 2.5 y BTTS "en prueba" | Una sola matriz evita contradicciones; en 1X2 rinde parecido a Elo | Elo para 1X2 y Poisson para goles | propuesta |
 | 34 | 2026-12-22 | Guardar `trained_until` y `git_commit` en cada predicción y no en la versión del modelo | El modelo se actualiza con cada resultado | Una versión por reajuste | aceptada |
+| 35 | 2026-12-22 | Publicar primero la web gratis; jugadores y fantasy se ven como "en preparación" | No hay gasto hasta la fase 5A | Esperar a tener datos de jugador | aceptada |
+| 36 | 2026-12-22 | Camisetas propias con los colores de cada club; fotos solo de Wikimedia Commons con licencia y crédito | No tenemos licencia de escudos ni fotos | Escudos oficiales | aceptada |
+| 37 | 2026-12-22 | Nombre provisional "Proyecto FP" | El dueño aún no elige nombre | Bloquear la web hasta tenerlo | aceptada |
+| 38 | 2026-12-22 | Estilo: azul marino, azul para el local y naranja para el visitante; el campo se reparte según la probabilidad; sin degradados ni textos de relleno | Referencias del dueño; los dos colores se distinguen con daltonismo | Plantilla de panel genérica | propuesta |
+| 39 | 2026-12-22 | Tabla `forecasts` para la web, aparte de `match_predictions` | Se recalcula a diario; el historial en vivo no se puede mezclar con recálculos | Una sola tabla | aceptada |
+| 40 | 2026-12-22 | "Puntos esperados" salen de las probabilidades del modelo antes de cada partido, no del xG | No tenemos datos de xG | No mostrarlos | propuesta |

@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from "next";
+import { Saira } from "next/font/google";
+import type { ReactNode } from "react";
+import { Header, type Entry } from "@/components/header";
+import { getSeason, teamsOf } from "@/lib/data";
+import "./globals.css";
+
+const saira = Saira({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-saira", display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: "Proyecto FP", template: "%s | Proyecto FP" },
+  description: "Probabilidades y estadísticas de la Premier League.",
+};
+export const viewport: Viewport = { themeColor: "#050b1c" };
+
+export default async function Layout({ children }: { children: ReactNode }) {
+  const season = await getSeason();
+  const entries: Entry[] = [
+    ...teamsOf(season).map((t) => ({ href: `/equipos/${t.id}`, label: t.name, teams: [t] })),
+    ...season.filter((m) => m.status !== "finished")
+      .map((m) => ({ href: `/partidos/${m.id}`, label: `${m.home.name} ${m.away.name}`, teams: [m.home, m.away] })),
+  ];
+  return (
+    <html lang="es" className={saira.variable}>
+      <body className="flex min-h-dvh flex-col">
+        <Header entries={entries} />
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <footer className="mx-auto flex w-full max-w-[1360px] flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-6 text-[13px] text-soft sm:px-6">
+          <p>Football data provided by the Football-Data.org API</p>
+          <p>Solo análisis, no aceptamos apuestas. +18</p>
+        </footer>
+      </body>
+    </html>
+  );
+}
