@@ -1,0 +1,153 @@
+# Resumen del proyecto
+
+Actualizado: 22-dic-2026
+
+## Dónde estamos
+
+- **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. **0C (producto y roadmap) entregada; falta tu "aprobado".**
+- **Siguiente paso:** fase 1 (datos), desde el 28 de diciembre.
+- Cuentas de football-data.org, The Odds API y Supabase creadas, aún sin conectar. No hay código ni gastos.
+- **El fantasy se construirá** (decisión del dueño, 22-dic). Falta aprobar la fecha: propongo estrenarlo en agosto de 2027.
+
+## Qué vamos a construir
+
+Una web en español con **estadísticas y probabilidades de fútbol para quien apuesta y quiere decidir con datos**. No es una casa de apuestas.
+
+- **Primera liga:** Premier League.
+- **Mercados del MVP:** 1X2, Over/Under 2.5, BTTS y matriz de marcadores.
+- **Después del MVP (fase 5A):** probabilidades por jugador, como 2 o más tiros o regates completados.
+- **Pantallas del MVP:** partidos, Match Center básico e historial del modelo.
+- **Objetivos, en orden:** portafolio para entrevistas, aprender y, si se cumplen las condiciones, un SaaS.
+
+**Se muestra:** probabilidades, cuota justa (`1 ÷ probabilidad`), estadísticas, comparación con el mercado e historial completo de aciertos y fallos.
+
+**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", etiqueta +EV, Kelly ni promesas de ganancia.
+
+## Conclusión de viabilidad
+
+- El portafolio (fases 0-4) es viable con **$0 al mes**.
+- Los datos de jugador (fase 5A y fantasy) costarían unos **$21 al mes** con apifootball.com, siempre con tu aprobación previa.
+- El portafolio quedaría listo hacia **mediados de abril de 2027**, con 8 horas tuyas por semana (estimado, ±30%).
+- El SaaS queda para después: ninguna pasarela ha confirmado que acepte el producto.
+
+## Cómo funcionará
+
+1. **Python en GitHub Actions** descarga los datos, los revisa y calcula las probabilidades.
+2. **Supabase** los guarda. Los datos con licencia quedan en una zona privada.
+3. **Next.js** muestra los resultados en la web.
+
+- **Modelos, en orden:** referencia ingenua, Elo, Poisson y, en la fase 5B, Dixon-Coles y otros si mejoran.
+- **Horarios:** una predicción unas 24 horas antes del partido y otra en la última hora.
+- **Historial verificable:** las predicciones no se editan ni se borran, y una huella diaria en Git delataría cambios.
+- **Jugadores:** la probabilidad combina su ritmo, los minutos esperados y el rival, siempre con la condición "si es titular" o "si juega". Primero tiros y tiros a puerta; después regates completados y goleador.
+
+## Lo que descubrimos
+
+**Datos**
+- openfootball tiene 16 temporadas completas de la Premier League (2010-11 a 2025-26): 6,080 partidos, sin duplicados y de uso libre.
+- Su temporada 2026-27 está parada desde el 20-sep, con 50 de 380 marcadores. Para el presente usaremos football-data.org.
+- El MVP solo necesita marcadores y fechas.
+- Muchas métricas avanzadas (xT, VAEP, PPDA, presiones, tracking) están bloqueadas por falta de licencia.
+
+**Detalles que la carga de datos debe resolver**
+- Hay 56 nombres para 42 clubes, como "Manchester City" y "Manchester City FC".
+- En 2025-26 y 2026-27, los 0-0 vienen en otro formato; un lector descuidado los perdería.
+- A la Championship le faltan 2016-17 y 2017-18, útiles para estimar ascendidos.
+- Faltan 381 marcadores al descanso, todos de partidos 0-0, así que se pueden deducir.
+
+**Jugadores**
+- Ninguna fuente gratuita revisada da tiros y regates actuales con permiso de uso. Nueva candidata: **apifootball.com**, a $21/mes con la Premier y 15 días de prueba. **No es API-Football** (api-football.com, $19/mes), que no ha respondido.
+- apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no los usaremos.
+- Su documentación incluye minutos, goles, asistencias, tarjetas, tiros y regates por jugador y partido. Falta comprobar temporadas históricas, calidad y el significado de los valores vacíos. Sus términos web hablan de uso "personal, no comercial" sin su consentimiento, así que hay que conservar el correo.
+- Sportmonks tiene los datos, pero prohíbe guardarlos o publicarlos sin permiso escrito.
+- The Odds API tiene cuotas de tiros por jugador, pero no de regates.
+
+**Cuotas**
+- El plan gratuito de The Odds API da 500 créditos al mes. Estimo un uso de unos 220 en un mes de 5 jornadas.
+- La comparación con el mercado solo existirá en vivo, porque no hay cuotas históricas gratuitas con licencia.
+
+**Competencia**
+- Opta ya publica tiros esperados por jugador, en inglés.
+- Nuestro diferenciador, aún por probar con usuarios: probabilidad por línea ("2 o más tiros"), historial verificable y explicaciones claras en español.
+
+**Pagos desde Honduras**
+- Stripe y Polar no incluyen Honduras en sus listas.
+- Dodo Payments sí, pero prohíbe apuestas. Será la primera a consultar, describiendo el producto tal como es.
+
+**Expectativas**
+- 200 partidos no demuestran rentabilidad. Confirmar una ventaja del 3% exigiría unas 4,300 apuestas (estimado).
+- Si se registra desde febrero, habrá unas 140 predicciones en vivo esta temporada; las 200 llegarían en la siguiente.
+- El valor del proyecto estará en la calibración y la transparencia.
+
+## Decisiones
+
+**Aceptadas**
+- Historia con openfootball y temporada actual con football-data.org.
+- Guardar cuotas de The Odds API desde la fase 1.
+- Usuario principal: quien apuesta y busca datos.
+- Web en Next.js.
+- 8 horas por semana, sin fecha límite.
+- Reservar 2025-26 como prueba final, usada una sola vez.
+- Usar la Championship para estimar a los equipos ascendidos.
+- Dejar API-Football fuera del MVP (fases 1-4).
+- Registrar predicciones en vivo al cerrar la fase 2.
+- La lista de lo que se muestra y lo que no.
+- Añadir probabilidades por jugador.
+- Jugadores en una fase 5A, tras la operación en vivo.
+- Cálculo por lotes con GitHub Actions; ventanas de T-24 h y T-1 h.
+- Datos internos separados de los públicos; predicciones inalterables con huella diaria en Git.
+- Recharts para los gráficos.
+
+**Propuestas, pendientes de tu aprobación (Parte 0C)**
+- Estrenar el fantasy en agosto de 2027, tras la 5A y antes de la 5B; temporada en dos mitades, sin dinero.
+- Usar apifootball.com para los datos de jugador, tras una prueba.
+- Capturar cuotas antes que cargar la historia.
+- Incluir "¿Por qué este número?", tarjeta del partido e informe de fallos en las fases 3 y 4.
+- Valor inicial medio para ascendidos sin datos de Championship.
+- Repositorio público en GitHub.
+
+## Pendientes
+
+**Tuyos**
+- [x] Aprobar la Parte 0A.
+- [x] Aprobar la Parte 0B.
+- [ ] Aprobar la Parte 0C y decidir si el repositorio es público.
+- [x] Crear la cuenta de Supabase.
+- [ ] Confirmar que hay un proyecto creado dentro de Supabase.
+- [x] Consultar permisos de datos de jugador (respondió apifootball.com, no API-Football).
+- [ ] Guardar el correo de apifootball.com como prueba del permiso.
+- [x] Crear la cuenta gratuita en [football-data.org](https://www.football-data.org/client/register).
+- [x] Crear la cuenta gratuita en [The Odds API](https://the-odds-api.com/).
+- [ ] Guardar las claves en un lugar seguro, nunca en el chat ni en Git.
+- [ ] Elegir el nombre del proyecto (no bloquea).
+- [ ] Reunir las referencias visuales para la fase 3.
+
+**Míos**
+- [x] Parte 0B: diseño técnico.
+- [x] Parte 0C: producto, roadmap y plan de la fase 1.
+- [ ] Fase 1: las 15 tareas del plan (24 horas tuyas), en la sección 5 de la 0C.
+- [ ] Fase 1: contrastar una muestra de marcadores con otra fuente.
+- [ ] Fase 1: comprobar los límites de football-data.org y la cobertura de O/U 2.5 y BTTS en The Odds API.
+
+**Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
+
+## Fases
+
+| Fase | Contenido | Fechas objetivo | Costo mensual | Estado |
+|---|---|---|---|---|
+| 0 | Plan | Diciembre | $0 | 0A y 0B aprobadas; 0C entregada |
+| 1 | Datos | 28-dic a 17-ene | $0 | Pendiente |
+| 2 | Modelo base | 18-ene a 7-feb | $0 | Pendiente |
+| 3 | Web pública | 8-feb a 28-feb | $0 | Pendiente |
+| 4 | Operación en vivo | 1-mar a 18-abr | $0 | Pendiente |
+| 5A | Probabilidades por jugador | 19-abr a 16-may; estreno real en agosto | $19 | Pendiente |
+| 5B | Mejora del modelo | 17-may a 13-jun | $0, o $19 si sigue 5A | Pendiente |
+| 6 | SaaS, si se cumple la puerta A → B | Por definir | Por estimar | Pendiente |
+| 7 | Fantasy (confirmado) | Propuesta: 17-may a mediados de agosto, antes de la 5B | $21, compartido con 5A | Falta aprobar la fecha |
+
+## Documentos
+
+- [docs/fase-0/0A-viabilidad.md](docs/fase-0/0A-viabilidad.md): análisis completo, matriz de métricas, riesgos, enlaces a las fuentes y borradores de correo (ninguno enviado).
+- [docs/fase-0/0B-diseno-tecnico.md](docs/fase-0/0B-diseno-tecnico.md): arquitectura, base de datos, modelos y probabilidades por jugador.
+- [docs/fase-0/0C-producto.md](docs/fase-0/0C-producto.md): competidores, fantasy, roadmap, ideas y plan de la fase 1.
+- [docs/decisiones.md](docs/decisiones.md): cada decisión con su motivo y alternativas.
