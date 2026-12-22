@@ -20,11 +20,14 @@ Estado `propuesta` = falta el "aprobado" del dueño.
 | 14 | 2026-12-21 | Cálculo por lotes con GitHub Actions y ventanas de T-24 h y T-1 h | $0 al mes; tolera retrasos de las tareas programadas | FastAPI permanente; horas exactas | aceptada |
 | 15 | 2026-12-21 | Esquemas `internal` y `public` con RLS; predicciones inalterables con huella diaria en Git | Protege datos con licencia y hace verificable el historial | Un solo esquema; confiar solo en la base | aceptada |
 | 16 | 2026-12-21 | Recharts para los gráficos | La más sencilla con React para una web pequeña | ECharts; Visx | aceptada |
-| 17 | 2026-12-21 | Fantasy de temporada en dos mitades, sin cuota ni premios, solo si hay demanda (condición sustituida por la 22) | Más retención y menos riesgo legal que el formato semanal; ya existe un Fantasy oficial | DFS semanal; no hacerla | propuesta |
-| 18 | 2026-12-21 | Fase 1 desde el 28-dic; capturar cuotas antes que cargar la historia | Las cuotas no guardadas no se recuperan gratis | Orden inverso | propuesta |
-| 19 | 2026-12-21 | Incluir "¿Por qué este número?", tarjeta del partido e informe de fallos en las fases 3 y 4 | Mejor relación entre impacto y esfuerzo | Dejarlas para la fase 6 | propuesta |
-| 20 | 2026-12-21 | Valor inicial medio para ascendidos sin Championship (faltan 2016-17 y 2017-18) | Hueco en openfootball | Buscar otra fuente | propuesta |
-| 21 | 2026-12-21 | Repositorio público en GitHub | Portafolio visible y Actions gratis | Repositorio privado | propuesta |
+| 17 | 2026-12-21 | Fantasy de temporada en dos mitades, sin cuota ni premios, solo si hay demanda (condición sustituida por la 22) | Más retención y menos riesgo legal que el formato semanal; ya existe un Fantasy oficial | DFS semanal; no hacerla | aceptada |
+| 18 | 2026-12-21 | Fase 1 desde el 28-dic; capturar cuotas antes que cargar la historia | Las cuotas no guardadas no se recuperan gratis | Orden inverso | aceptada |
+| 19 | 2026-12-21 | Incluir "¿Por qué este número?", tarjeta del partido e informe de fallos en las fases 3 y 4 | Mejor relación entre impacto y esfuerzo | Dejarlas para la fase 6 | aceptada |
+| 20 | 2026-12-21 | Valor inicial medio para ascendidos sin Championship (faltan 2016-17 y 2017-18) | Hueco en openfootball | Buscar otra fuente | aceptada |
+| 21 | 2026-12-21 | Repositorio público en GitHub | Portafolio visible y Actions gratis | Repositorio privado | aceptada |
 | 22 | 2026-12-22 | Construir el fantasy sin esperar a que haya demanda | El dueño lo ve como la vía para atraer usuarios | Solo si hay demanda (recomendación inicial) | aceptada |
-| 23 | 2026-12-22 | Estrenarlo en agosto de 2027, tras la 5A y antes de la 5B | Empieza con la temporada y reutiliza los datos de jugador | Estreno a mitad de temporada; después de la 5B | propuesta |
-| 24 | 2026-12-22 | apifootball.com como candidata para datos de jugador; sustituiría a la 13 | Permiso por correo, campos necesarios y $21/mes; es otra empresa que API-Football | Esperar a API-Football ($19/mes) | propuesta |
+| 23 | 2026-12-22 | Estrenarlo en agosto de 2027, tras la 5A y antes de la 5B | Empieza con la temporada y reutiliza los datos de jugador | Estreno a mitad de temporada; después de la 5B | aceptada |
+| 24 | 2026-12-22 | apifootball.com como candidata para datos de jugador; sustituiría a la 13 | Permiso por correo, campos necesarios y $21/mes; es otra empresa que API-Football | Esperar a API-Football ($19/mes) | aceptada |
+| 25 | 2026-12-22 | 2026-27 sale solo de football-data.org; los 50 marcadores de openfootball sirven de contraste | Una fuente por temporada evita contradicciones y da una comprobación independiente | Mezclar ambas | aceptada |
+| 26 | 2026-12-22 | Guardar en la base la respuesta cruda de las cuotas y no la de football-data.org | Menos claves; la segunda no aclara si permite guardarla completa | Almacenamiento de Supabase para todo | aceptada |
+| 27 | 2026-12-22 | Tope propio de 450 créditos de cuotas al mes | Margen antes del límite de 500 | Sin tope | aceptada |

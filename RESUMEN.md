@@ -4,10 +4,10 @@ Actualizado: 22-dic-2026
 
 ## Dónde estamos
 
-- **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. **0C (producto y roadmap) entregada; falta tu "aprobado".**
-- **Siguiente paso:** fase 1 (datos), desde el 28 de diciembre.
-- Cuentas de football-data.org, The Odds API y Supabase creadas, aún sin conectar. No hay código ni gastos.
-- **El fantasy se construirá** (decisión del dueño, 22-dic). Falta aprobar la fecha: propongo estrenarlo en agosto de 2027.
+- **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
+- **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
+- Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
+- **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
 ## Qué vamos a construir
 
@@ -63,6 +63,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - The Odds API tiene cuotas de tiros por jugador, pero no de regates.
 
 **Cuotas**
+- Primera captura (22-dic, casas británicas): 1X2 y BTTS en 10 de 10 partidos; Over/Under 2.5 en 8 de 10 y con 3 casas como máximo.
 - El plan gratuito de The Odds API da 500 créditos al mes. Estimo un uso de unos 220 en un mes de 5 jornadas.
 - La comparación con el mercado solo existirá en vivo, porque no hay cuotas históricas gratuitas con licencia.
 
@@ -97,10 +98,8 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - Cálculo por lotes con GitHub Actions; ventanas de T-24 h y T-1 h.
 - Datos internos separados de los públicos; predicciones inalterables con huella diaria en Git.
 - Recharts para los gráficos.
-
-**Propuestas, pendientes de tu aprobación (Parte 0C)**
 - Estrenar el fantasy en agosto de 2027, tras la 5A y antes de la 5B; temporada en dos mitades, sin dinero.
-- Usar apifootball.com para los datos de jugador, tras una prueba.
+- Usar apifootball.com para los datos de jugador, tras una prueba y con aprobación del gasto.
 - Capturar cuotas antes que cargar la historia.
 - Incluir "¿Por qué este número?", tarjeta del partido e informe de fallos en las fases 3 y 4.
 - Valor inicial medio para ascendidos sin datos de Championship.
@@ -111,23 +110,26 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 **Tuyos**
 - [x] Aprobar la Parte 0A.
 - [x] Aprobar la Parte 0B.
-- [ ] Aprobar la Parte 0C y decidir si el repositorio es público.
+- [x] Aprobar la Parte 0C y el repositorio público.
 - [x] Crear la cuenta de Supabase.
-- [ ] Confirmar que hay un proyecto creado dentro de Supabase.
+- [x] Crear el proyecto Football-Prediction en Supabase.
+- [x] Poner las tres claves en `.env` y en los secretos de GitHub.
 - [x] Consultar permisos de datos de jugador (respondió apifootball.com, no API-Football).
 - [ ] Guardar el correo de apifootball.com como prueba del permiso.
 - [x] Crear la cuenta gratuita en [football-data.org](https://www.football-data.org/client/register).
 - [x] Crear la cuenta gratuita en [The Odds API](https://the-odds-api.com/).
-- [ ] Guardar las claves en un lugar seguro, nunca en el chat ni en Git.
 - [ ] Elegir el nombre del proyecto (no bloquea).
 - [ ] Reunir las referencias visuales para la fase 3.
 
 **Míos**
 - [x] Parte 0B: diseño técnico.
 - [x] Parte 0C: producto, roadmap y plan de la fase 1.
-- [ ] Fase 1: las 15 tareas del plan (24 horas tuyas), en la sección 5 de la 0C.
-- [ ] Fase 1: contrastar una muestra de marcadores con otra fuente.
-- [ ] Fase 1: comprobar los límites de football-data.org y la cobertura de O/U 2.5 y BTTS en The Odds API.
+- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 79 pruebas.
+- [x] Fase 1: aplicar a Supabase, cargar la historia y hacer la primera captura real.
+- [ ] Fase 1: ver la tarea diaria funcionar 3 días seguidos.
+- [x] Fase 1: contrastar una muestra de marcadores con otra fuente (50 de 50 coinciden).
+- [x] Fase 1: comprobar la cobertura de cuotas.
+- [ ] Fase 1: informe de calidad y preguntas de entrevista.
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
@@ -135,15 +137,15 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 | Fase | Contenido | Fechas objetivo | Costo mensual | Estado |
 |---|---|---|---|---|
-| 0 | Plan | Diciembre | $0 | 0A y 0B aprobadas; 0C entregada |
-| 1 | Datos | 28-dic a 17-ene | $0 | Pendiente |
+| 0 | Plan | Diciembre | $0 | Terminada |
+| 1 | Datos | 22-dic a 17-ene | $0 | En curso |
 | 2 | Modelo base | 18-ene a 7-feb | $0 | Pendiente |
 | 3 | Web pública | 8-feb a 28-feb | $0 | Pendiente |
 | 4 | Operación en vivo | 1-mar a 18-abr | $0 | Pendiente |
-| 5A | Probabilidades por jugador | 19-abr a 16-may; estreno real en agosto | $19 | Pendiente |
-| 5B | Mejora del modelo | 17-may a 13-jun | $0, o $19 si sigue 5A | Pendiente |
+| 5A | Probabilidades por jugador | 19-abr a 16-may; estreno real en agosto | $21 | Pendiente |
+| 5B | Mejora del modelo | Después del fantasy | $21 si sigue 5A | Pendiente |
 | 6 | SaaS, si se cumple la puerta A → B | Por definir | Por estimar | Pendiente |
-| 7 | Fantasy (confirmado) | Propuesta: 17-may a mediados de agosto, antes de la 5B | $21, compartido con 5A | Falta aprobar la fecha |
+| 7 | Fantasy (confirmado) | 17-may a mediados de agosto | $21, compartido con 5A | Pendiente |
 
 ## Documentos
 
