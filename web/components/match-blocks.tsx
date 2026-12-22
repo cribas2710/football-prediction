@@ -130,7 +130,7 @@ export function KeyPlayers({ players, home, away }: { players: KeyPlayer[]; home
           <tbody>{list.map((p, i) => (
             <tr key={p.player.id} className="h-13 border-t border-white/[0.06] transition-colors hover:bg-raised/60 [&>td]:px-3">
               <td className="text-soft">{i + 1}</td>
-              <td><span className="flex items-center gap-2.5 font-medium"><Avatar name={p.player.name} team={p.team} size={32} />{surname(p.player.name)}<span className="font-normal text-soft">({p.player.role})</span></span></td>
+              <td><span className="flex items-center gap-2.5 font-medium"><Avatar name={p.player.name} team={p.team} photo={p.player.photo} size={32} />{surname(p.player.name)}<span className="font-normal text-soft">({p.player.role})</span></span></td>
               <td><span className="flex items-center gap-2 text-soft"><Kit team={p.team} size={18} />{kitOf(p.team).code}</span></td>
               <td className={p.goal === best.goal ? "font-semibold text-mint" : ""}>{percent(p.goal)}</td>
               <td className={p.assist === best.assist ? "font-semibold text-mint" : ""}>{percent(p.assist)}</td>

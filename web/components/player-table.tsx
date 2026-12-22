@@ -4,10 +4,12 @@ import { useState } from "react";
 import { note, type Metric } from "@/lib/data-source";
 import { decimal } from "@/lib/format";
 import { kitOf } from "@/lib/kits";
+import type { Photo as PhotoData } from "@/lib/photos";
 import { initials, type PlayerRow } from "@/lib/players";
 import { firstDirection, sortRows, type Sort } from "@/lib/sorting";
 import { DataTable, type TableColumn } from "./data-table";
 import { Kit } from "./kit";
+import { Photo } from "./photo";
 import { Star } from "./star";
 import { Panel } from "./ui";
 
@@ -15,10 +17,13 @@ const tell = (text: string, ...metrics: Metric[]) => [text, note(metrics) && `${
 const whole = (n: number | null) => (n === null ? "–" : String(n));
 
 /** Foto redonda; sin foto con licencia, las iniciales con los colores del club. */
-export function Avatar({ name, team, photo, size = 28 }: { name: string; team: string; photo?: string; size?: number }) {
+export function Avatar({ name, team, photo, size = 28 }: { name: string; team: string; photo?: PhotoData; size?: number }) {
   const { body } = kitOf(team);
-  // eslint-disable-next-line @next/next/no-img-element
-  if (photo) return <img src={photo} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" />;
+  if (photo) return (
+    <span className="relative shrink-0 overflow-hidden rounded-full bg-raised" style={{ width: size, height: size }}>
+      <Photo photo={photo} frame={{ width: size, height: size, face: 0.72, x: 0.5, y: 0.5 }} />
+    </span>
+  );
   return (
     <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-raised text-[10px] font-semibold" style={{ width: size, height: size, boxShadow: `inset 0 0 0 1.5px ${body}` }}>
       {initials(name)}
@@ -58,7 +63,7 @@ export function PlayerTable({ players, limit, title = "Estadísticas individuale
       <DataTable rows={list} columns={columns} sort={sort} onSort={setSort} rowKey={(p) => p.id} caption={title}
         lead={[
           { label: "#", className: "w-10 pl-4 text-soft", cell: (_, i) => i + 1 },
-          { label: "Jugador", className: "min-w-44", cell: (p) => <span className="flex items-center gap-2.5 font-medium"><Avatar name={p.name} team={p.team} /><span className="truncate">{p.name}</span></span> },
+          { label: "Jugador", className: "min-w-44", cell: (p) => <span className="flex items-center gap-2.5 font-medium"><Avatar name={p.name} team={p.team} photo={p.photo} size={32} /><span className="truncate">{p.name}</span></span> },
           { label: "Equipo", cell: (p) => <span className="flex items-center gap-2 text-soft" title={p.team}><Kit team={p.team} size={18} />{kitOf(p.team).code}</span> },
         ]}
         tail={[{ label: "Seguir", className: "w-14 pr-3", cell: (p) => <Star id={p.id} name={p.name} kind="players" /> }]} />

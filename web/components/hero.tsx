@@ -5,16 +5,17 @@ import { surname, type Scorer } from "@/lib/players";
 import type { Match } from "@/lib/types";
 import { Kickoff } from "./clock";
 import { Kit } from "./kit";
+import { Photo } from "./photo";
 import { ResultBar } from "./ui";
 
-/** Partido estelar: el estadio, las dos camisetas en grande y las probabilidades en el centro. */
-export function Hero({ match, players, photos = [] }: { match: Match; players: [Scorer | undefined, Scorer | undefined]; photos?: (string | undefined)[] }) {
+/** Partido estelar: el estadio, el goleador de cada equipo y las probabilidades en el centro. */
+export function Hero({ match, players }: { match: Match; players: [Scorer | undefined, Scorer | undefined] }) {
   const f = match.forecast!;
   return (
     <Link href={`/partidos/${match.id}`} className="card group relative block h-[210px] overflow-hidden transition-colors hover:border-active">
       <Stadium colors={[kitOf(match.home.name).body, kitOf(match.away.name).body]} />
-      <Figure team={match.home.name} player={players[0]} photo={photos[0]} />
-      <Figure team={match.away.name} player={players[1]} photo={photos[1]} right />
+      <Figure team={match.home.name} player={players[0]} />
+      <Figure team={match.away.name} player={players[1]} right />
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060913] to-transparent" />
       <div className="relative mx-auto flex h-full max-w-[430px] flex-col justify-center gap-3 px-5 sm:w-1/2 sm:px-0">
         <p className="text-center text-xs font-medium tracking-wide whitespace-nowrap text-soft">PARTIDO ESTELAR • {match.season.competition.name}</p>
@@ -38,13 +39,12 @@ export function Hero({ match, players, photos = [] }: { match: Match; players: [
 }
 
 /** Con foto con licencia, la muestra. Si no, la camiseta del club en grande. */
-function Figure({ team, player, photo, right = false }: { team: string; player?: Scorer; photo?: string; right?: boolean }) {
-  const fade = { maskImage: `linear-gradient(to ${right ? "left" : "right"}, #000 60%, transparent)` };
+function Figure({ team, player, right = false }: { team: string; player?: Scorer; right?: boolean }) {
+  const fade = { maskImage: `linear-gradient(to ${right ? "left" : "right"}, #000 55%, transparent)` };
   return (
     <div className={`absolute inset-y-0 hidden w-[24%] max-w-[236px] sm:block ${right ? "right-0" : "left-0"}`}>
-      {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={player?.name ?? ""} className="h-full w-full object-cover object-top" style={fade} />
+      {player?.photo ? (
+        <span className="absolute inset-0 overflow-hidden" style={fade}><Photo photo={player.photo} alt={player.name} frame={{ width: 236, height: 210, face: 0.56, x: 0.46, y: 0.42 }} eager /></span>
       ) : (
         <span className={`absolute top-3 w-full drop-shadow-[0_12px_24px_rgb(0_0_0/0.6)] transition-transform duration-300 group-hover:scale-[1.03] [&>svg]:h-auto [&>svg]:w-full ${right ? "right-1 rotate-[-7deg]" : "left-1 rotate-[7deg]"}`}><Kit team={team} size={236} /></span>
       )}

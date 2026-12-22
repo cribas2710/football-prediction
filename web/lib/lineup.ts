@@ -1,9 +1,10 @@
 import { clamp, round, seeded } from "./random.ts";
+import type { Photo } from "./photos.ts";
 import type { Scorer, SquadPlayer } from "./players.ts";
 
 /** x: de la porteria propia (0) a la rival (100). y: de una banda (0) a la otra (100). */
 type Slot = { role: string; number: number; line: string; x: number; y: number };
-export type Starter = SquadPlayer & Slot & { rating: number; fitness: number; goals: number; assists: number; played: number };
+export type Starter = SquadPlayer & Slot & { rating: number; fitness: number; goals: number; assists: number; played: number; photo?: Photo };
 export type Lineup = { team: string; formation: string; starters: Starter[]; bench: SquadPlayer[] };
 
 const slot = (role: string, number: number, line: string, x: number, y: number): Slot => ({ role, number, line, x, y });
@@ -47,7 +48,7 @@ export function lineup(team: string, squad: SquadPlayer[], scorers: Scorer[]): L
     if (!p) return [];
     const own = stats.get(p.id);
     return [{
-      ...p, ...s, goals: own?.goals ?? 0, assists: own?.assists ?? 0, played: own?.played ?? 0,
+      ...p, ...s, goals: own?.goals ?? 0, assists: own?.assists ?? 0, played: own?.played ?? 0, photo: own?.photo,
       rating: Math.round(clamp(73 + random() * 8 + (own?.goals ?? 0) * 0.7, 70, 91)), fitness: round(78 + random() * 20, 0),
     }];
   });

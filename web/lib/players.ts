@@ -1,8 +1,9 @@
+import type { Photo } from "./photos.ts";
 import { round, seeded } from "./random.ts";
 
 export type Scorer = {
   id: number; name: string; team: string; position: string;
-  played: number; goals: number; assists: number | null; penalties: number | null;
+  played: number; goals: number; assists: number | null; penalties: number | null; photo?: Photo;
 };
 export type SquadPlayer = { id: number; name: string; position: string };
 export type PlayerRow = Scorer & { xg: number; xa: number; involvement: number | null };

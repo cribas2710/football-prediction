@@ -148,7 +148,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 ## Qué pediste para la web y aún no tiene datos reales
 
-En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones, las fotos y los escudos no se muestran.
+En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano.
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|
