@@ -1,6 +1,6 @@
 # Parte 0C: producto, roadmap y plan de la fase 1
 
-Fecha: 21-dic-2026. Estado: **pendiente de aprobación del dueño**. No es asesoría legal.
+Fecha: 21-dic-2026. Estado: **aprobada por el dueño el 22-dic-2026**, con el fantasy confirmado para agosto de 2027 (decisiones 22 y 23). No es asesoría legal.
 
 **Recomendación:** empezar la fase 1 el 28 de diciembre y registrar predicciones en vivo desde febrero. Con 8 horas tuyas por semana, el portafolio (fases 0-4) quedaría listo **hacia mediados de abril de 2027, con $0 al mes**.
 
