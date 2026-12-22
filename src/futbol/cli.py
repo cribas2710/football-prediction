@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
 import httpx
 import psycopg
@@ -20,6 +21,21 @@ def secret(name: str) -> str:
     if value := os.environ.get(name, "").strip():
         return value
     raise ConfigError(f"Falta {name} en .env o en los secretos de GitHub")
+
+
+def database_url() -> str:
+    url = secret("DATABASE_URL")
+    try:
+        parts = urlsplit(url)
+        valid = parts.scheme in ("postgresql", "postgres") and parts.hostname and (parts.port or 1)
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ConfigError(
+            "DATABASE_URL no es una direccion de PostgreSQL. Copia la de Supabase > Connect >"
+            " Session pooler, que empieza por postgresql://"
+        )
+    return url
 
 
 def current_season(now: datetime) -> str:
@@ -112,9 +128,7 @@ def run_command(command: str) -> None:
             print(f"{name}: {'configurada' if os.environ.get(name, '').strip() else 'FALTA'}")
         return
     # prepare_threshold=None: compatible con los poolers de Supabase.
-    with psycopg.connect(
-        secret("DATABASE_URL"), autocommit=True, prepare_threshold=None
-    ) as conn:
+    with psycopg.connect(database_url(), autocommit=True, prepare_threshold=None) as conn:
         if command == "migrate":
             print(db.migrate(conn) or "Nada pendiente")
             teams.sync_aliases(conn)

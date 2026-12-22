@@ -18,3 +18,12 @@ def test_las_claves_no_se_muestran(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "ODDS_API_KEY: configurada" in out and "DATABASE_URL: FALTA" in out
     assert "SECRETO" not in out
+
+
+@pytest.mark.parametrize("url", [
+    "https://SECRETO.supabase.co", "SECRETO", "postgresql://u:SECRETO@h:x/db"])
+def test_direccion_invalida_se_explica_sin_mostrarla(monkeypatch, url):
+    monkeypatch.setenv("DATABASE_URL", url)
+    with pytest.raises(cli.ConfigError, match="Session pooler") as error:
+        cli.run_command("migrate")
+    assert "SECRETO" not in str(error.value)
