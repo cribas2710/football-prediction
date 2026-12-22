@@ -3,7 +3,8 @@
 Estadísticas y probabilidades de la Premier League, en español y con un historial verificable.
 No es una casa de apuestas ni recomienda apostar.
 
-**Estado:** fase 1 (datos). El plan completo está en [RESUMEN.md](RESUMEN.md) y cada decisión en
+**Estado:** fase 2 (modelo base). Los datos ya se actualizan solos y el primer modelo, Elo, está
+[evaluado](docs/fase-2/modelo-base.md). El plan completo está en [RESUMEN.md](RESUMEN.md) y cada decisión en
 [docs/decisiones.md](docs/decisiones.md).
 
 ## Cómo funciona hoy

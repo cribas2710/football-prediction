@@ -31,3 +31,6 @@ Estado `propuesta` = falta el "aprobado" del dueño.
 | 25 | 2026-12-22 | 2026-27 sale solo de football-data.org; los 50 marcadores de openfootball sirven de contraste | Una fuente por temporada evita contradicciones y da una comprobación independiente | Mezclar ambas | aceptada |
 | 26 | 2026-12-22 | Guardar en la base la respuesta cruda de las cuotas y no la de football-data.org | Menos claves; la segunda no aclara si permite guardarla completa | Almacenamiento de Supabase para todo | aceptada |
 | 27 | 2026-12-22 | Tope propio de 450 créditos de cuotas al mes | Margen antes del límite de 500 | Sin tope | aceptada |
+| 28 | 2026-12-22 | Elo con k=15, home=40, carry=0.85, gap=200 y margen de goles | Mejor Log-Loss de 270 combinaciones en desarrollo | Valores habituales sin ajustar | aceptada |
+| 29 | 2026-12-22 | Evaluar los modelos 24 horas antes del partido | Es el horario más exigente de los dos previstos | Una hora antes | aceptada |
+| 30 | 2026-12-22 | Ascendidos sin datos de Championship: media de los equipos que descendieron | Ocupan su lugar en la liga y ya se conoce al empezar la temporada; concreta la decisión 20 | Media de la liga | aceptada |

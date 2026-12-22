@@ -6,6 +6,7 @@ Actualizado: 22-dic-2026
 
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
 - **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
+- **Fase 2 (modelo base), en curso:** Elo supera con claridad a la referencia ingenua en validación (Log-Loss 0.9653 frente a 1.0645). Falta Poisson y el registro en vivo.
 - Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
@@ -124,12 +125,15 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 **Míos**
 - [x] Parte 0B: diseño técnico.
 - [x] Parte 0C: producto, roadmap y plan de la fase 1.
-- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 79 pruebas.
+- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 79 pruebas al cerrarla.
 - [x] Fase 1: aplicar a Supabase, cargar la historia y hacer la primera captura real.
 - [ ] Fase 1: ver la tarea diaria funcionar 3 días seguidos.
 - [x] Fase 1: contrastar una muestra de marcadores con otra fuente (50 de 50 coinciden).
 - [x] Fase 1: comprobar la cobertura de cuotas.
-- [ ] Fase 1: informe de calidad y preguntas de entrevista.
+- [x] Fase 1: informe de calidad y preguntas de entrevista.
+- [x] Fase 2: referencia ingenua, Elo, pruebas de fuga y evaluación histórica.
+- [ ] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
+- [ ] Fase 2: registrar predicciones en vivo.
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
@@ -139,7 +143,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 |---|---|---|---|---|
 | 0 | Plan | Diciembre | $0 | Terminada |
 | 1 | Datos | 22-dic a 17-ene | $0 | En curso |
-| 2 | Modelo base | 18-ene a 7-feb | $0 | Pendiente |
+| 2 | Modelo base | Adelantada al 22-dic; límite 7-feb | $0 | En curso |
 | 3 | Web pública | 8-feb a 28-feb | $0 | Pendiente |
 | 4 | Operación en vivo | 1-mar a 18-abr | $0 | Pendiente |
 | 5A | Probabilidades por jugador | 19-abr a 16-may; estreno real en agosto | $21 | Pendiente |
@@ -152,4 +156,6 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [docs/fase-0/0A-viabilidad.md](docs/fase-0/0A-viabilidad.md): análisis completo, matriz de métricas, riesgos, enlaces a las fuentes y borradores de correo (ninguno enviado).
 - [docs/fase-0/0B-diseno-tecnico.md](docs/fase-0/0B-diseno-tecnico.md): arquitectura, base de datos, modelos y probabilidades por jugador.
 - [docs/fase-0/0C-producto.md](docs/fase-0/0C-producto.md): competidores, fantasy, roadmap, ideas y plan de la fase 1.
+- [docs/fase-1/informe-calidad.md](docs/fase-1/informe-calidad.md): qué datos tenemos, qué se comprueba y sus límites.
+- [docs/fase-2/modelo-base.md](docs/fase-2/modelo-base.md): resultados de la referencia ingenua y Elo.
 - [docs/decisiones.md](docs/decisiones.md): cada decisión con su motivo y alternativas.
