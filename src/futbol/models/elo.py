@@ -59,6 +59,8 @@ def fit_curve(x: np.ndarray, y: np.ndarray) -> Curve:
 
 
 class Elo:
+    learns_from_predictions = True  # de ellas sale la curva
+
     def __init__(self, params: Params = Params()) -> None:  # noqa: B008 (inmutable)
         self.params = params
         self.ratings: dict[str, float] = {}

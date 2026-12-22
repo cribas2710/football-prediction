@@ -10,6 +10,10 @@ def log_loss(p: np.ndarray, y: np.ndarray) -> np.ndarray:
     return -np.log(p[np.arange(len(y)), y])
 
 
+def binary_log_loss(p: np.ndarray, happened: np.ndarray) -> np.ndarray:
+    return -np.log(np.where(happened, p, 1 - p))
+
+
 def brier(p: np.ndarray, y: np.ndarray) -> np.ndarray:
     return ((p - np.eye(3)[y]) ** 2).sum(axis=1)
 

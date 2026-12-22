@@ -48,3 +48,8 @@ def test_calibracion_agrupa_por_tramos():
     assert [(r.low, r.count) for r in rows] == [(0.1, 2), (0.6, 2)]
     assert rows[0].predicted == pytest.approx(0.15)
     assert (rows[0].observed, rows[1].observed) == (0.5, 1.0)
+
+
+def test_log_loss_binario():
+    p, y = np.array([0.8, 0.3]), np.array([True, False])
+    np.testing.assert_allclose(metrics.binary_log_loss(p, y), [-math.log(0.8), -math.log(0.7)])

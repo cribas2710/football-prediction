@@ -1,0 +1,30 @@
+name: Antes del partido
+on:
+  schedule:
+    # Minutos poco cargados. Si no hay partidos en ventana, termina sin hacer nada.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: antes-del-partido
+jobs:
+  prematch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - id: instalar
+        run: pip install -e ".[model]"
+      - run: futbol predict
+      # Independiente: un fallo al predecir no debe costar las cuotas.
+      - if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: futbol odds
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

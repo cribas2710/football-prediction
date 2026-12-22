@@ -6,25 +6,16 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from futbol import http, teams
+from futbol.windows import HORIZON, cutoff_for
 
 SOURCE = "the-odds-api"
 URL = "https://api.the-odds-api.com/v4/sports/soccer_epl"
 REGION = "uk"
 MONTHLY_LIMIT = 450  # de 500 gratuitos: margen para no quedarnos sin servicio
 
-WINDOWS = {
-    "T-24h": (timedelta(hours=22), timedelta(hours=26)),
-    "T-1h": (timedelta(minutes=10), timedelta(minutes=60)),
-}
-
 
 class BudgetExceeded(RuntimeError):
     pass
-
-
-def cutoff_for(kickoff: datetime, now: datetime) -> str | None:
-    left = kickoff - now
-    return next((name for name, (low, high) in WINDOWS.items() if low <= left <= high), None)
 
 
 def capture(
@@ -77,7 +68,7 @@ def capture(
 
 def _matches(conn: psycopg.Connection, now: datetime, manual: bool) -> dict:
     """{(local, visitante): (partido, ventana)} de los partidos que toca consultar."""
-    horizon = timedelta(days=8) if manual else WINDOWS["T-24h"][1]
+    horizon = timedelta(days=8) if manual else HORIZON
     rows = conn.execute(
         "select id, home_team_id, away_team_id, kickoff_at from matches"
         " where status = 'scheduled' and kickoff_precision = 'time'"

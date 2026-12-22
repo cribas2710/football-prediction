@@ -34,3 +34,7 @@ Estado `propuesta` = falta el "aprobado" del dueño.
 | 28 | 2026-12-22 | Elo con k=15, home=40, carry=0.85, gap=200 y margen de goles | Mejor Log-Loss de 270 combinaciones en desarrollo | Valores habituales sin ajustar | aceptada |
 | 29 | 2026-12-22 | Evaluar los modelos 24 horas antes del partido | Es el horario más exigente de los dos previstos | Una hora antes | aceptada |
 | 30 | 2026-12-22 | Ascendidos sin datos de Championship: media de los equipos que descendieron | Ocupan su lugar en la liga y ya se conoce al empezar la temporada; concreta la decisión 20 | Media de la liga | aceptada |
+| 31 | 2026-12-22 | Poisson con más peso a lo reciente (mitad cada 270 días) desde la fase 2 | La liga cambia de una época a otra; se eligió en desarrollo. A la 5B le queda la corrección de marcadores bajos de Dixon-Coles | Todos los partidos con el mismo peso | aceptada |
+| 32 | 2026-12-22 | Registrar en vivo los tres modelos | Permite compararlos con partidos reales sin elegir ya | Solo uno | aceptada |
+| 33 | 2026-12-22 | Mostrar Poisson en todos los mercados, con Over 2.5 y BTTS "en prueba" | Una sola matriz evita contradicciones; en 1X2 rinde parecido a Elo | Elo para 1X2 y Poisson para goles | propuesta |
+| 34 | 2026-12-22 | Guardar `trained_until` y `git_commit` en cada predicción y no en la versión del modelo | El modelo se actualiza con cada resultado | Una versión por reajuste | aceptada |
