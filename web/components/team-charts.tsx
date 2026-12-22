@@ -25,7 +25,7 @@ export function AttackDefence({ rows, choose = false }: Props & { choose?: boole
   const defence = (r: TeamStats) => per90(expected ? r.xga : r.goalsAgainst, r.played);
   const [x, y] = [range(rows.map(attack), 0.1, 0.4), range(rows.map(defence), 0.1, 0.4)];
   return (
-    <Panel title={choose ? `Ataque y defensa (${expected ? "xG vs xGA" : "goles"} por partido)` : "Ataque y defensa"} note={expected ? note(["xg", "xga"]) : undefined}
+    <Panel title={choose ? `Ataque y defensa (${expected ? "xG vs xGA" : "goles"} por partido)` : "Ataque y defensa"} note={expected ? note(["xg", "xga"]) : "Arriba a la derecha, los mejores"}
       action={choose && <Segmented label="Datos" value={mode} onChange={setMode} options={[["expected", "Esperado"], ["real", "Real"]]} />}>
       <Plot x={expected ? "xG a favor por 90'" : "Goles a favor por partido"} y={expected ? "xGA en contra por 90' (arriba, menos)" : "Goles recibidos por partido (arriba, menos)"}
         reversed wide={choose} domain={{ x, y }} ticks={{ x: steps(x, 0.4), y: steps(y, 0.4) }} middle={{ x: mean(rows.map(attack)), y: mean(rows.map(defence)) }}
@@ -39,36 +39,36 @@ export function PointsChart({ rows, title = "Puntos reales y esperados", wide }:
   const domain = range(rows.flatMap((r) => [r.points, r.xpts]), 1, 10);
   const ticks = steps(domain, 10);
   return (
-    <Panel title={title} note={wide ? join("Línea: sumar justo lo esperado", note(["xpts"])) : note(["xpts"])}>
+    <Panel title={title} note={join("Línea: sumar justo lo esperado", note(["xpts"]))}>
       <Plot wide={wide} x="Puntos esperados (xPts)" y="Puntos reales" diagonal format="whole" domain={{ x: domain, y: domain }} ticks={{ x: ticks, y: ticks }}
         points={points(rows, (r) => r.xpts, (r) => r.points, (r) => `${r.points} Pts • ${decimal(r.xpts)} xPts • Dif. ${signed(r.ptsDiff, 1)}`)} />
     </Panel>
   );
 }
 
-export function GoalsChart({ rows, each }: Props & { each: boolean }) {
+export function GoalsChart({ rows, each = false, title = "Goles reales vs goles esperados (xG)", wide = true }: Props & { each?: boolean; title?: string; wide?: boolean }) {
   const scale = (n: number, r: TeamStats) => (each ? per90(n, r.played) : n);
   const digits = each ? 2 : 1;
   const step = each ? 0.5 : 10;
   const domain = range(rows.flatMap((r) => [scale(r.goalsFor, r), scale(r.xg, r)]), each ? 0.05 : 1, step);
   const ticks = steps(domain, step);
   return (
-    <Panel title="Goles reales vs goles esperados (xG)" note={join("Línea: marcar justo lo esperado", note(["xg"]))}>
-      <Plot wide x={each ? "xG por 90'" : "Goles esperados (xG)"} y={each ? "Goles por 90'" : "Goles anotados"} diagonal format={each ? "number" : "whole"}
-        domain={{ x: domain, y: domain }} ticks={{ x: ticks, y: ticks }} corners={{ topLeft: "Eficacia / Sobrerrendimiento", bottomRight: "Baja definición / Mala suerte" }}
+    <Panel title={title} note={join(wide ? "Línea: marcar justo lo esperado" : "Línea: lo esperado", note(["xg"]))}>
+      <Plot wide={wide} x={each ? "xG por 90'" : "Goles esperados (xG)"} y={each ? "Goles por 90'" : "Goles anotados"} diagonal format={each ? "number" : "whole"}
+        domain={{ x: domain, y: domain }} ticks={{ x: ticks, y: ticks }} corners={wide ? { topLeft: "Eficacia / Sobrerrendimiento", bottomRight: "Baja definición / Mala suerte" } : {}}
         points={points(rows, (r) => scale(r.xg, r), (r) => scale(r.goalsFor, r), (r) =>
           `${decimal(scale(r.goalsFor, r), each ? 2 : 0)} goles • ${decimal(scale(r.xg, r), digits)} xG • Dif. ${signed(scale(r.goalsFor, r) - scale(r.xg, r), digits)}`)} />
     </Panel>
   );
 }
 
-export function PressureChart({ rows }: Props) {
+export function PressureChart({ rows, title = "Intensidad de presión (PPDA vs Field Tilt)", wide = true }: Props & { title?: string; wide?: boolean }) {
   const [x, y] = [range(rows.map((r) => r.fieldTilt), 1, 5), range(rows.map((r) => r.ppda), 1, 1)];
   return (
-    <Panel title="Intensidad de presión (PPDA vs Field Tilt)" note={note(["ppda", "fieldTilt"])}>
-      <Plot wide x="Field Tilt (% de pases en el último tercio)" y="PPDA (arriba, menos: más presión)" reversed format="whole" domain={{ x, y }} ticks={{ x: steps(x, 5), y: steps(y, 1) }}
+    <Panel title={title} note={join(wide ? "" : "Arriba a la derecha, más dominio", note(["ppda", "fieldTilt"]))}>
+      <Plot wide={wide} x="Field Tilt (% de pases en el último tercio)" y="PPDA (arriba, menos: más presión)" reversed format="whole" domain={{ x, y }} ticks={{ x: steps(x, 5), y: steps(y, 1) }}
         middle={{ x: mean(rows.map((r) => r.fieldTilt)), y: mean(rows.map((r) => r.ppda)) }}
-        corners={{ topRight: "Presión asfixiante y dominio", bottomLeft: "Bloque bajo / Pasivo" }}
+        corners={wide ? { topRight: "Presión asfixiante y dominio", bottomLeft: "Bloque bajo / Pasivo" } : {}}
         points={points(rows, (r) => r.fieldTilt, (r) => r.ppda, (r) => `${decimal(r.ppda)} PPDA • ${decimal(r.fieldTilt)}% Field Tilt`)} />
     </Panel>
   );
