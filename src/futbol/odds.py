@@ -62,7 +62,11 @@ def capture(
         if (match, cutoff, "btts") not in done:
             btts = {}
             if not started:
-                btts = _get(conn, client, key, f"/events/{event['id']}/odds", "btts", now)
+                try:
+                    btts = _get(conn, client, key, f"/events/{event['id']}/odds", "btts", now)
+                except http.ApiError as error:
+                    # Se anota sin precios: repetirlo volveria a pagar la consulta general.
+                    print(f"BTTS no disponible: {str(error).rsplit(': ', 1)[-1]}")
             total += _save(conn, match, cutoff, "btts", _prices(btts), now)
     # Sin cuotas publicadas: se anota para no pagar la misma consulta cada 15 minutos.
     for pair in pending.keys() - found:

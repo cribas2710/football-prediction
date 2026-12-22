@@ -123,7 +123,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 **Míos**
 - [x] Parte 0B: diseño técnico.
 - [x] Parte 0C: producto, roadmap y plan de la fase 1.
-- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 75 pruebas.
+- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 76 pruebas.
 - [ ] Fase 1: aplicar a Supabase, cargar la historia y hacer la primera captura real (necesita las claves).
 - [ ] Fase 1: ver la tarea diaria funcionar 3 días seguidos.
 - [ ] Fase 1: contrastar una muestra de marcadores con otra fuente.

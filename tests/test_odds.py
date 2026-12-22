@@ -109,3 +109,15 @@ def test_un_equipo_desconocido_no_impide_guardar_los_demas(saved):
     api = Api([event(home="Equipo Nuevo"), event()])
     assert capture(saved, api, timedelta(hours=24)) == 7
     assert teams.pending(saved) == [("the-odds-api", "Equipo Nuevo")]
+
+
+def test_si_btts_falla_no_se_repite_el_gasto(saved):
+    class SinBtts(Api):
+        def __call__(self, request):
+            response = super().__call__(request)
+            return httpx.Response(422) if "/events/" in request.url.path else response
+
+    api = SinBtts([event()])
+    assert capture(saved, api, timedelta(hours=24)) == 5
+    capture(saved, api, timedelta(hours=23))
+    assert len(api.calls) == 2
