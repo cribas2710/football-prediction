@@ -5,8 +5,8 @@ Actualizado: 22-dic-2026
 ## Dónde estamos
 
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
-- **Fase 1 (datos), en curso desde el 22-dic:** código escrito y probado; falta conectarlo con las claves.
-- Cuentas de football-data.org, The Odds API y Supabase creadas, aún sin conectar. Sin gastos.
+- **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
+- Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
 ## Qué vamos a construir
@@ -63,6 +63,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - The Odds API tiene cuotas de tiros por jugador, pero no de regates.
 
 **Cuotas**
+- Primera captura (22-dic, casas británicas): 1X2 y BTTS en 10 de 10 partidos; Over/Under 2.5 en 8 de 10 y con 3 casas como máximo.
 - El plan gratuito de The Odds API da 500 créditos al mes. Estimo un uso de unos 220 en un mes de 5 jornadas.
 - La comparación con el mercado solo existirá en vivo, porque no hay cuotas históricas gratuitas con licencia.
 
@@ -112,7 +113,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Aprobar la Parte 0C y el repositorio público.
 - [x] Crear la cuenta de Supabase.
 - [x] Crear el proyecto Football-Prediction en Supabase.
-- [ ] Poner las tres claves en `.env` y en los secretos de GitHub.
+- [x] Poner las tres claves en `.env` y en los secretos de GitHub.
 - [x] Consultar permisos de datos de jugador (respondió apifootball.com, no API-Football).
 - [ ] Guardar el correo de apifootball.com como prueba del permiso.
 - [x] Crear la cuenta gratuita en [football-data.org](https://www.football-data.org/client/register).
@@ -123,11 +124,12 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 **Míos**
 - [x] Parte 0B: diseño técnico.
 - [x] Parte 0C: producto, roadmap y plan de la fase 1.
-- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 76 pruebas.
-- [ ] Fase 1: aplicar a Supabase, cargar la historia y hacer la primera captura real (necesita las claves).
+- [x] Fase 1: código de carga, equivalencias, controles, cuotas y tareas diarias, con 79 pruebas.
+- [x] Fase 1: aplicar a Supabase, cargar la historia y hacer la primera captura real.
 - [ ] Fase 1: ver la tarea diaria funcionar 3 días seguidos.
-- [ ] Fase 1: contrastar una muestra de marcadores con otra fuente.
-- [ ] Fase 1: comprobar los límites de football-data.org y la cobertura de O/U 2.5 y BTTS en The Odds API.
+- [x] Fase 1: contrastar una muestra de marcadores con otra fuente (50 de 50 coinciden).
+- [x] Fase 1: comprobar la cobertura de cuotas.
+- [ ] Fase 1: informe de calidad y preguntas de entrevista.
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
