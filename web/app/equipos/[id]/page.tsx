@@ -43,8 +43,8 @@ export default async function Page({ params }: Props) {
         </dl>
       </section>
       <div className="grid grid-cols-1 gap-4">
-        <Panel title="Próximos partidos">{games.filter((m) => m.status === "scheduled").slice(0, 5).map((m) => <MatchLine key={m.id} match={m} dated />)}</Panel>
-        <Panel title="Últimos resultados">{games.filter(isFinished).slice(-5).reverse().map((m) => <MatchLine key={m.id} match={m} dated />)}</Panel>
+        <Panel title="Próximos partidos"><div className="grid gap-2 p-3">{games.filter((m) => m.status === "scheduled").slice(0, 5).map((m) => <MatchLine key={m.id} match={m} dated />)}</div></Panel>
+        <Panel title="Últimos resultados"><div className="grid gap-2 p-3">{games.filter(isFinished).slice(-5).reverse().map((m) => <MatchLine key={m.id} match={m} dated />)}</div></Panel>
       </div>
     </div>
   );
