@@ -11,6 +11,17 @@ Actualizado: 22-dic-2026
 - Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
+## Para retomar
+
+**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido y fotos con licencia libre de 91 de los 100 máximos goleadores. Todo está en la rama local `rediseno-web`: **no está subido a GitHub ni publicado**, así que solo existe en esta computadora.
+
+**Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
+
+**Siguiente paso:**
+1. 25 y 26-dic: comprobar que las tareas automáticas corren y que se guardan las primeras predicciones en vivo. Hasta el 22-dic consta una ejecución programada, correcta.
+2. Que decidas si se publican las cuotas y el +EV simulados. Mi recomendación: quitarlos de la versión pública.
+3. Con tu visto bueno al diseño, subir la rama y publicar en Vercel.
+
 ## Qué vamos a construir
 
 Una web en español con **estadísticas y probabilidades de fútbol para quien apuesta y quiere decidir con datos**. No es una casa de apuestas.
@@ -59,7 +70,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Jugadores**
 - Ninguna fuente gratuita revisada da tiros y regates actuales con permiso de uso. Nueva candidata: **apifootball.com**, a $21/mes con la Premier y 15 días de prueba. **No es API-Football** (api-football.com, $19/mes), que no ha respondido.
-- apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no los usaremos.
+- apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no usaremos los suyos.
 - Su documentación incluye minutos, goles, asistencias, tarjetas, tiros y regates por jugador y partido. Falta comprobar temporadas históricas, calidad y el significado de los valores vacíos. Sus términos web hablan de uso "personal, no comercial" sin su consentimiento, así que hay que conservar el correo.
 - Sportmonks tiene los datos, pero prohíbe guardarlos o publicarlos sin permiso escrito.
 - The Odds API tiene cuotas de tiros por jugador, pero no de regates.
@@ -140,6 +151,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
 - [x] Fase 3: primera versión local (portada, partidos, partido, comparar, simular, estadísticas, equipos e historial).
 - [x] Fase 3: rediseño con tus referencias y simulador de partido.
+- [x] Fase 3: portada y Partidos según tus imágenes, y fotos de goleadores con créditos.
 - [ ] Fase 3: actualizar goleadores y plantillas de forma automática (hoy: `futbol players` a mano).
 - [ ] Fase 3: publicar en Vercel, con tu aprobación.
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
@@ -148,7 +160,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 ## Qué pediste para la web y aún no tiene datos reales
 
-En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano.
+En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|

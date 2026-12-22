@@ -9,5 +9,6 @@
 - `lib/data-source.ts`: qué métricas son reales y cuáles simuladas. Al poner `isSimulated: false` desaparecen sus avisos; antes hay que conectar los datos reales.
 - `lib/advanced.ts` y `lib/match-sim.ts`: métricas avanzadas y jugadas simuladas.
 - `data/players.json`: goleadores y plantillas reales. Se renueva desde la raíz con `.venv/Scripts/futbol players`.
+- `data/photos.json` y `public/players`: fotos con licencia libre y sus créditos. Se renuevan con `.venv/Scripts/futbol photos`; una foto nueva no se muestra hasta anotar su `focus` (centro de la cara y su alto, en partes de la foto).
 - `public/logos/leagues/`: logos de las ligas; mira su `LEEME.md`.
 - Pruebas: `npm test`.
