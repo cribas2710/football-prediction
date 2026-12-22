@@ -37,7 +37,7 @@ export async function getMeetings(a: number, b: number, before: string): Promise
   const pair = (x: number, y: number) => `and(home_team_id.eq.${x},away_team_id.eq.${y})`;
   return read(
     `matches?select=${COLUMNS}&status=eq.finished&or=(${pair(a, b)},${pair(b, a)})` +
-      `&kickoff_at=lt.${encodeURIComponent(before)}&order=kickoff_at.desc&limit=5`,
+      `&kickoff_at=lt.${encodeURIComponent(before)}&order=kickoff_at.desc&limit=20`,
   );
 }
 

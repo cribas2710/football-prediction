@@ -96,3 +96,10 @@ test("las etiquetas que chocarian se quitan y queda la primera", () => {
   const points = [{ x: 0, y: 0 }, { x: 0.05, y: 0.02 }, { x: 0.5, y: 0.5 }];
   assert.deepEqual(freeLabels(points, { x: [0, 1], y: [0, 1] }), [true, false, true]);
 });
+
+test("una etiqueta que taparia otra camiseta tampoco se pinta", () => {
+  // La segunda camiseta queda justo debajo de la primera, donde iria su sigla.
+  const points = [{ x: 0.5, y: 0.5 }, { x: 0.51, y: 0.44 }];
+  assert.deepEqual(freeLabels(points, { x: [0, 1], y: [0, 1] }), [false, true]);
+  assert.deepEqual(freeLabels(points, { x: [0, 1], y: [0, 1] }, { reversed: true }), [true, false]);
+});

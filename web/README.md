@@ -6,4 +6,8 @@
 - `lib/markets.ts`: mercados y simulación a partir de la matriz de marcadores.
 - `lib/stats.ts`: tabla, tendencias, aciertos y calibración.
 - `lib/data.ts`: lectura de Supabase (se renueva cada 5 minutos).
+- `lib/data-source.ts`: qué métricas son reales y cuáles simuladas. Al cambiar una a `"real"` desaparecen sus avisos; antes hay que conectar los datos reales.
+- `lib/advanced.ts` y `lib/match-sim.ts`: métricas avanzadas y jugadas simuladas.
+- `data/players.json`: goleadores y plantillas reales. Se renueva desde la raíz con `.venv/Scripts/futbol players`.
+- `public/logos/leagues/`: logos de las ligas; mira su `LEEME.md`.
 - Pruebas: `npm test`.

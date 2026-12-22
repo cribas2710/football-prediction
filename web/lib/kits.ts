@@ -36,3 +36,16 @@ const SHORT: Record<string, string> = {
 
 export const kitOf = (name: string): Kit => KITS[name] ?? kit(name.slice(0, 3).toUpperCase(), "plain", "#5c719f", "#ffffff");
 export const shortName = (name: string) => SHORT[name] ?? name;
+
+/** Estadios revisados a mano: los de football-data.org estan desactualizados. */
+const VENUES: Record<string, [stadium: string, city: string]> = {
+  Arsenal: ["Emirates Stadium", "Londres"], "Aston Villa": ["Villa Park", "Birmingham"], Bournemouth: ["Vitality Stadium", "Bournemouth"],
+  Brentford: ["Gtech Community Stadium", "Londres"], "Brighton & Hove Albion": ["Amex Stadium", "Brighton"], Chelsea: ["Stamford Bridge", "Londres"],
+  "Coventry City": ["Coventry Building Society Arena", "Coventry"], "Crystal Palace": ["Selhurst Park", "Londres"],
+  Everton: ["Hill Dickinson Stadium", "Liverpool"], Fulham: ["Craven Cottage", "Londres"], "Hull City": ["MKM Stadium", "Hull"],
+  "Ipswich Town": ["Portman Road", "Ipswich"], "Leeds United": ["Elland Road", "Leeds"], Liverpool: ["Anfield", "Liverpool"],
+  "Manchester City": ["Etihad Stadium", "Mánchester"], "Manchester United": ["Old Trafford", "Mánchester"],
+  "Newcastle United": ["St James' Park", "Newcastle"], "Nottingham Forest": ["City Ground", "Nottingham"],
+  Sunderland: ["Stadium of Light", "Sunderland"], "Tottenham Hotspur": ["Tottenham Hotspur Stadium", "Londres"],
+};
+export const venueOf = (name: string) => VENUES[name] ?? null;

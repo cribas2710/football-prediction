@@ -7,7 +7,7 @@ Actualizado: 22-dic-2026
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
 - **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
 - **Fase 2 (modelo base), en curso:** Elo y Poisson superan con claridad a la referencia en 1X2 (Log-Loss 0.965 y 0.964 frente a 1.065). En Over 2.5 y BTTS la mejora aún no está demostrada. Registro en vivo activado para la jornada del 26-dic.
-- **Fase 3 (web), adelantada al 22-dic:** primera versión funcionando en local, en `web/`. Falta que la apruebes y publicarla.
+- **Fase 3 (web), adelantada al 22-dic:** segunda versión, rediseñada con tus referencias, funcionando en local (rama `rediseno-web`). Falta que la apruebes y publicarla. Parte de sus datos son simulados y llevan aviso.
 - Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
@@ -23,7 +23,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Se muestra:** probabilidades, cuota justa (`1 ÷ probabilidad`), estadísticas, comparación con el mercado e historial completo de aciertos y fallos.
 
-**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", etiqueta +EV, Kelly ni promesas de ganancia.
+**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. El +EV aparece en la versión local con cuotas simuladas; recomiendo quitarlo antes de publicar (decisión 42).
 
 ## Conclusión de viabilidad
 
@@ -123,7 +123,9 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Decidir si la web muestra Poisson para todos los mercados (propuesta en el informe de la fase 2).
 - [ ] Elegir el nombre del proyecto (no bloquea).
 - [x] Reunir las referencias visuales para la fase 3.
-- [ ] Aprobar el diseño de la web y su publicación.
+- [ ] Aprobar el rediseño de la web y su publicación.
+- [ ] Decidir si las cuotas y el +EV simulados se publican (decisión 42).
+- [ ] Poner el logo en `web/public/logos/leagues/premier-league.svg`, si tienes permiso para usarlo.
 
 **Míos**
 - [x] Parte 0B: diseño técnico.
@@ -137,12 +139,16 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 2: referencia ingenua, Elo, pruebas de fuga y evaluación histórica.
 - [x] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
 - [x] Fase 3: primera versión local (portada, partidos, partido, comparar, simular, estadísticas, equipos e historial).
+- [x] Fase 3: rediseño con tus referencias y simulador de partido.
+- [ ] Fase 3: actualizar goleadores y plantillas de forma automática (hoy: `futbol players` a mano).
 - [ ] Fase 3: publicar en Vercel, con tu aprobación.
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
-## Qué pediste para la web y aún no se puede
+## Qué pediste para la web y aún no tiene datos reales
+
+En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones, las fotos y los escudos no se muestran.
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|

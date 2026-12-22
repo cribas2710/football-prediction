@@ -8,7 +8,7 @@ import httpx
 import psycopg
 from dotenv import load_dotenv
 
-from futbol import db, football_data, http, odds, openfootball, quality, store, teams
+from futbol import db, football_data, http, odds, openfootball, players, quality, store, teams
 
 KEYS = ("DATABASE_URL", "FOOTBALL_DATA_TOKEN", "ODDS_API_KEY")
 
@@ -99,6 +99,13 @@ def cmd_publish(conn, client, now, run) -> None:
     print(f"{run.rows} partidos con probabilidades para la web")
 
 
+def cmd_players(conn, client, now, run) -> None:
+    token = secret("FOOTBALL_DATA_TOKEN")
+    data = players.parse(*players.fetch(client, token, current_season(now)))
+    run.rows = players.save(data, now)
+    print(f"{run.rows} goleadores y {len(data['squads'])} plantillas en {players.FILE.name}")
+
+
 def cmd_odds(conn, client, now, run, manual: bool = False) -> None:
     run.rows = odds.capture(conn, client, secret("ODDS_API_KEY"), now, manual)
     print(f"{run.rows} precios guardados")
@@ -115,6 +122,7 @@ COMMANDS = {
     "compare": (cmd_compare, "contrasta marcadores entre las dos fuentes"),
     "predict": (cmd_predict, "guarda las predicciones de los partidos en ventana"),
     "publish": (cmd_publish, "recalcula las probabilidades que muestra la web"),
+    "players": (cmd_players, "actualiza goleadores y plantillas de la web"),
     "odds": (cmd_odds, "captura las cuotas de los partidos en ventana"),
     "odds-now": (cmd_odds_now, "captura las cuotas de la proxima jornada (unos 12 creditos)"),
 }

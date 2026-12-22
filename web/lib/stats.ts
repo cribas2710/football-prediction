@@ -144,14 +144,21 @@ export function calibration(matches: Match[]) {
     .map(([, b]) => ({ predicted: b.sum / b.count, observed: b.happened / b.count, count: b.count }));
 }
 
-/** Decide que puntos de una grafica llevan etiqueta sin pisarse. */
-export function freeLabels(points: { x: number; y: number }[], domain: { x: [number, number]; y: [number, number] }) {
+/** Decide que siglas caben sin pisarse ni tapar otra camiseta. Medidas en pixeles aproximados. */
+export function freeLabels(
+  points: { x: number; y: number }[], domain: { x: [number, number]; y: [number, number] }, { reversed = false, width = 340 } = {},
+) {
   const place = (v: number, [from, to]: [number, number]) => (v - from) / (to - from);
+  const spots = points.map((p) => {
+    const y = place(p.y, domain.y);
+    return { x: place(p.x, domain.x) * width, y: (reversed ? y : 1 - y) * 290 };
+  });
   const kept: { x: number; y: number }[] = [];
-  return points.map((p) => {
-    const spot = { x: place(p.x, domain.x), y: place(p.y, domain.y) };
-    const free = kept.every((k) => Math.abs(k.x - spot.x) > 0.075 || Math.abs(k.y - spot.y) > 0.11);
-    if (free) kept.push(spot);
+  return spots.map((spot, i) => {
+    const label = { x: spot.x, y: spot.y + 16 };
+    const free = spots.every((s, j) => j === i || Math.abs(s.x - label.x) > 24 || Math.abs(s.y - label.y) > 15) &&
+      kept.every((k) => Math.abs(k.x - label.x) > 28 || Math.abs(k.y - label.y) > 12);
+    if (free) kept.push(label);
     return free;
   });
 }

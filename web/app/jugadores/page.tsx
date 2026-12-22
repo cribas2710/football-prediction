@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
-import { Soon } from "@/components/soon";
+import { PlayerTable } from "@/components/player-table";
+import { SimulatedBanner } from "@/components/ui";
+import { dayName } from "@/lib/format";
+import { getPlayers, playersUpdated } from "@/lib/player-data";
 
 export const metadata: Metadata = { title: "Jugadores" };
 
 export default function Page() {
-  return <Soon title="Jugadores" text="Líderes, comparaciones y fichas de cada jugador." />;
+  return (
+    <div className="grid grid-cols-1 justify-items-start gap-4 [&>section]:w-full">
+      <h1 className="text-2xl">Jugadores</h1>
+      <SimulatedBanner metrics={["playerXg"]}>xG y xA estimados (datos simulados)</SimulatedBanner>
+      <PlayerTable players={getPlayers()} title="Máximos goleadores — Premier League" updated={dayName(playersUpdated, { day: "numeric", month: "short" })} />
+    </div>
+  );
 }
