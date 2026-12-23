@@ -7,20 +7,24 @@ Actualizado: 22-dic-2026
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
 - **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
 - **Fase 2 (modelo base), en curso:** Elo y Poisson superan con claridad a la referencia en 1X2 (Log-Loss 0.965 y 0.964 frente a 1.065). En Over 2.5 y BTTS la mejora aún no está demostrada. Registro en vivo activado para la jornada del 26-dic.
-- **Fase 3 (web), adelantada al 22-dic:** segunda versión, rediseñada con tus referencias, funcionando en local (rama `rediseno-web`). Falta que la apruebes y publicarla. Parte de sus datos son simulados y llevan aviso.
-- Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
+- **Fase 3 (web), adelantada al 22-dic:** segunda versión, rediseñada con tus referencias, funcionando en local. Falta que la apruebes y publicarla. Todo son datos reales o cálculos del modelo, salvo las jugadas y notas del simulador, que llevan aviso.
+- Cuentas de football-data.org, The Odds API, Supabase y PitchAPI conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
 
 ## Para retomar
 
-**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Todo está unido a `main` (pull request #4). **La web no está publicada.**
+**Último día de trabajo (22-dic):**
+- **Ya en `main`:** lista de Jugadores con estadísticas reales, métricas reales de equipo, nuestro Elo y mejores fotos (pull requests #5, #6 y #7).
+- **Solo en tu computadora:** mapa de tiros, alineaciones reales y probabilidades por jugador (rama `tiros-y-alineaciones`, sin subir). Sus tablas ya están en Supabase, con los 160 partidos jugados.
+- Te quedas con las camisetas propias por ahora; los escudos necesitan permiso de los clubes.
+- **La web no está publicada.**
 
 **Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
 
 **Siguiente paso:**
-1. 25 y 26-dic: comprobar que las tareas automáticas corren y que se guardan las primeras predicciones en vivo. Hasta el 22-dic consta una ejecución programada, correcta.
-2. Datos reales de FPL-Core-Insights, en tres pasos: Jugadores (**hecho**, rama `estadisticas-jugadores`), después equipos y portada (xG, posesión; quitar PPDA) y al final el mapa de tiros.
-3. Con tu visto bueno al diseño, subir la rama y publicar en Vercel.
+1. Subir la rama `tiros-y-alineaciones` y unirla a `main`, con tu aprobación.
+2. 25 y 26-dic: comprobar que se guardan las primeras predicciones en vivo de los cuatro modelos.
+3. Con tu visto bueno al diseño, publicar en Vercel.
 
 ## Qué vamos a construir
 
@@ -60,7 +64,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - openfootball tiene 16 temporadas completas de la Premier League (2010-11 a 2025-26): 6,080 partidos, sin duplicados y de uso libre.
 - Su temporada 2026-27 está parada desde el 20-sep, con 50 de 380 marcadores. Para el presente usaremos football-data.org.
 - El MVP solo necesita marcadores y fechas.
-- Muchas métricas avanzadas (xT, VAEP, PPDA, presiones, tracking) están bloqueadas por falta de licencia.
+- Varias métricas avanzadas (xT, VAEP, presiones, tracking) siguen bloqueadas por falta de licencia.
 
 **Detalles que la carga de datos debe resolver**
 - Hay 56 nombres para 42 clubes, como "Manchester City" y "Manchester City FC".
@@ -69,7 +73,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - Faltan 381 marcadores al descanso, todos de partidos 0-0, así que se pueden deducir.
 
 **Jugadores**
-- Ninguna fuente gratuita revisada da tiros y regates actuales con permiso de uso. Nueva candidata: **apifootball.com**, a $21/mes con la Premier y 15 días de prueba. **No es API-Football** (api-football.com, $19/mes), que no ha respondido.
+- En la fase 0 no encontramos una fuente gratuita de tiros y regates con permiso de uso; después apareció PitchAPI (abajo). Candidata de pago: **apifootball.com**, a $21/mes con la Premier y 15 días de prueba. **No es API-Football** (api-football.com, $19/mes), que no ha respondido.
 - apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no usaremos los suyos.
 - Su documentación incluye minutos, goles, asistencias, tarjetas, tiros y regates por jugador y partido. Falta comprobar temporadas históricas, calidad y el significado de los valores vacíos. Sus términos web hablan de uso "personal, no comercial" sin su consentimiento, así que hay que conservar el correo.
 - Sportmonks tiene los datos, pero prohíbe guardarlos o publicarlos sin permiso escrito.
@@ -80,6 +84,8 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 - **Ben Griffis** publica xG, PPDA y Field Tilt por equipo y partido desde 2021-22. Lo usamos en privado (`futbol team-stats`) para el modelo en prueba; publicar sus cifras exige su permiso.
 - **PitchAPI** ofrece gratis PPDA y otras métricas avanzadas y permite publicarlas. Comprobada con los 160 partidos jugados: marcadores, posesión, tiros y xG coinciden con otras fuentes. Su PPDA ordena a los equipos casi igual que el de Griffis, pero sale algo más bajo: no mezclar los dos. Es muy reciente y no dice de dónde salen sus datos; la clave va en `PITCHAPI_API_KEY`.
+- **PitchAPI también da** tiros, alineaciones, minutos y asistencias por partido. Los goles de los tiros dan el marcador en los 160 partidos, y las cifras por jugador coinciden con FPL-Core-Insights (los tiros, con una diferencia máxima de uno). Los nombres que no se unen solos se revisan a mano en `data/pitchapi_aliases.csv`; quedan 3 sin identificar.
+- **Orientación del campo:** la fuente mide la banda al revés en los tiros y en las alineaciones; ya está corregido en `web/lib/shots.ts`.
 
 **Cuotas**
 - Primera captura (22-dic, casas británicas): 1X2 y BTTS en 10 de 10 partidos; Over/Under 2.5 en 8 de 10 y con 3 casas como máximo.
@@ -180,8 +186,8 @@ En la web local, solo son simuladas las jugadas y notas del simulador, y llevan 
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|
-| Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
-| Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
+| Fichas de jugador, radares y duelos | Falta decidir si basta PitchAPI (gratis) o hace falta apifootball.com ($21/mes) | Fase 5A |
+| Tiros, posesión, tarjetas y córners en la simulación | Hoy se simulan; ya hay datos reales para ajustarlos | Por revisar en la 5A |
 | Regates por jugador | Ya hay fuente (PitchAPI) | Sin fecha |
 | Valor de mercado | Sin fuente | Sin fecha |
 
