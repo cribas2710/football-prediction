@@ -8,16 +8,16 @@ import { DEFAULT_LEAGUE, leagueByCode, leagueBySlug } from "@/lib/leagues";
 import { isFinished, type Result } from "@/lib/stats";
 import type { Match } from "@/lib/types";
 import { useZone } from "./clock";
-import { CalendarIcon, ChevronDown, ChevronLeft, ChevronRight, CoinIcon, FlameIcon, ListIcon, PercentIcon, SwapIcon, UpDownIcon } from "./icons";
+import { CalendarIcon, ChevronDown, ChevronLeft, ChevronRight, CoinIcon, ListIcon, PercentIcon, SwapIcon, UpDownIcon } from "./icons";
 import { LeagueLogo } from "./league-logo";
 import { LeagueSelect } from "./league-select";
 import { MatchLine, type View } from "./match-line";
 import { useToday } from "./today";
-import { Segmented, SimulatedBanner } from "./ui";
+import { Segmented } from "./ui";
 
 const mark = "max-[1420px]:hidden";
 const VIEWS = [
-  ["percent", <><PercentIcon size={15} className={mark} />Probabilidades</>], ["fair", <><CoinIcon size={15} className={mark} />Cuota justa</>], ["value", <><FlameIcon size={15} className={mark} />Valor +EV</>],
+  ["percent", <><PercentIcon size={15} className={mark} />Probabilidades</>], ["fair", <><CoinIcon size={15} className={mark} />Cuota justa</>],
   ["totals", <><UpDownIcon size={15} className={mark} />Over / Under</>], ["btts", <><SwapIcon size={15} className={mark} />Ambos Anotan (BTTS)</>],
 ] as const;
 const VIEW_STYLE = "gap-1 [&>button+button]:relative [&>button+button]:before:absolute [&>button+button]:before:-left-[3px] [&>button+button]:before:h-4 [&>button+button]:before:w-px [&>button+button]:before:bg-line";
@@ -147,8 +147,6 @@ export function Schedule({ matches, form, renderedAt }: { matches: Match[]; form
           {chip("Mañana", quick === "all" && mode === "date" && day === shiftDay(today, 1), () => goDay(shiftDay(today, 1)))}
         </div>
       </div>
-
-      {view === "value" && <div><SimulatedBanner metrics={["odds"]}>Cuotas y +EV de ejemplo (datos simulados). No sirven para apostar.</SimulatedBanner></div>}
 
       {mode === "round" && !slug && quick === "all" ? (
         <Empty text="Elige una liga para ver sus jornadas." />

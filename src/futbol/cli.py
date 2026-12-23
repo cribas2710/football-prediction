@@ -15,9 +15,12 @@ from futbol import (
     odds,
     openfootball,
     photos,
+    player_stats,
     players,
+    profiles,
     quality,
     store,
+    team_stats,
     teams,
 )
 
@@ -120,6 +123,32 @@ def cmd_photos(conn, client, now, run) -> None:
     print(f"{run.rows} fotos con licencia libre. Sin foto: {', '.join(missing) or 'ninguno'}")
 
 
+def cmd_stats(conn, client, now, run) -> None:
+    season = current_season(now)
+    data = player_stats.fetch(client, season)
+    result = player_stats.save(conn, data, season, player_stats.load_known(), now)
+    run.rows = result.players
+    print(f"{result.players} jugadores en {result.matches} partidos")
+    print(f"Partidos que no cuadran con los nuestros: {', '.join(result.skipped) or 'ninguno'}")
+    print(f"Sin ficha de football-data.org: {', '.join(result.unknown) or 'ninguno'}")
+
+
+def cmd_team_stats(conn, client, now, run) -> None:
+    run.rows, late = 0, 0
+    for season in team_stats.pending(conn, current_season(now)):
+        result = team_stats.save(conn, team_stats.fetch(client, season), season, now)
+        run.rows += result.matches
+        late += result.late
+        print(f"{season}: xG de {result.matches} partidos; no cuadran {len(result.skipped)}")
+    if late:
+        raise SystemExit(f"Faltan los xG de {late} partidos de hace mas de una semana")
+
+
+def cmd_profiles(conn, client, now, run) -> None:
+    run.rows, missing = profiles.update(client)
+    print(f"{run.rows} fichas de Wikidata. Sin ficha: {', '.join(missing) or 'ninguno'}")
+
+
 def cmd_odds(conn, client, now, run, manual: bool = False) -> None:
     run.rows = odds.capture(conn, client, secret("ODDS_API_KEY"), now, manual)
     print(f"{run.rows} precios guardados")
@@ -138,6 +167,9 @@ COMMANDS = {
     "publish": (cmd_publish, "recalcula las probabilidades que muestra la web"),
     "players": (cmd_players, "actualiza goleadores y plantillas de la web"),
     "photos": (cmd_photos, "descarga fotos con licencia libre de los goleadores"),
+    "stats": (cmd_stats, "actualiza las estadisticas avanzadas de jugador"),
+    "team-stats": (cmd_team_stats, "guarda en privado el xG por equipo para el modelo en prueba"),
+    "profiles": (cmd_profiles, "actualiza edad, altura y pais de los goleadores (Wikidata)"),
     "odds": (cmd_odds, "captura las cuotas de los partidos en ventana"),
     "odds-now": (cmd_odds_now, "captura las cuotas de la proxima jornada (unos 12 creditos)"),
 }

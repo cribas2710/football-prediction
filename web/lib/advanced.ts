@@ -79,19 +79,3 @@ export function percentile<T>(rows: T[], row: T, value: (r: T) => number, lowerI
   const worse = rows.filter((r) => (lowerIsBetter ? value(r) > value(row) : value(r) < value(row))).length;
   return Math.round((worse / (rows.length - 1)) * 99);
 }
-
-export type Odd = { side: "home" | "draw" | "away"; p: number; price: number; ev: number };
-
-/** SIMULADO. The Odds API no permite publicar sus cuotas, asi que estas son de ejemplo. */
-export function simulatedOdds(m: Match): Odd[] | null {
-  if (!m.forecast) return null;
-  const random = seeded(`cuota-${m.id}`);
-  return (["home", "draw", "away"] as const).map((side) => {
-    const p = m.forecast![`p_${side}`];
-    const price = Math.max(1.01, round(1 / (p * 1.05 * Math.exp(normal(random) * 0.06)), 2));
-    return { side, p, price, ev: p * price - 1 };
-  });
-}
-
-export const bestValue = (odds: Odd[] | null) =>
-  odds?.filter((o) => o.ev > 0).sort((a, b) => b.ev - a.ev)[0] ?? null;

@@ -16,7 +16,6 @@ export const ChevronRight = icon(<path d="m9 6 6 6-6 6" />);
 export const CalendarIcon = icon(<><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></>);
 export const PercentIcon = icon(<><path d="M18 6 6 18" /><circle cx="7.5" cy="7.5" r="2.2" /><circle cx="16.5" cy="16.5" r="2.2" /></>);
 export const CoinIcon = icon(<><circle cx="12" cy="12" r="8.5" /><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.900-.4-2.5-1.2M12 6.5V8M12 16v1.5" /></>);
-export const FlameIcon = icon(<path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1.2-3.7 2.5-5 .3 1.5 1 2.3 1.8 2.5C11.5 9 10.5 6 12 3Z" />);
 export const UpDownIcon = icon(<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5M16 4v15M12.5 15.5 16 19l3.5-3.5" />);
 export const SwapIcon = icon(<path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 16H5M8.5 12.5 5 16l3.5 3.5" />);
 export const ListIcon = icon(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />);

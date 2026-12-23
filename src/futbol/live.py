@@ -6,7 +6,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from futbol.model import Match
-from futbol.models import elo, naive, poisson
+from futbol.models import elo, naive, poisson, poisson_xg
 from futbol.models.walk import DAY_BEFORE, walk_forward
 from futbol.windows import HORIZON, cutoff_for
 
@@ -15,6 +15,12 @@ MODELS = {
     "ingenua": {"version": "1", "params": {}, "build": naive.Naive},
     "elo": {"version": "1", "params": asdict(elo.Params()), "build": elo.Elo},
     "poisson": {"version": "1", "params": asdict(poisson.Params()), "build": poisson.Poisson},
+    # En prueba: se registra para compararlo, pero la web no lo muestra.
+    "poisson-xg": {
+        "version": "1",
+        "params": asdict(poisson_xg.XgParams()),
+        "build": poisson_xg.PoissonXg,
+    },
 }
 
 
@@ -92,9 +98,11 @@ def load_history(
     for id_, *fields in conn.execute(
         "select m.id, c.code, s.label, m.matchday, h.name, a.name, m.kickoff_at,"
         " m.kickoff_precision, m.status, m.home_goals, m.away_goals, m.home_goals_ht,"
-        " m.away_goals_ht, m.result_available_at from matches m"
+        " m.away_goals_ht, m.result_available_at, hx.xg, ax.xg from matches m"
         " join seasons s on s.id = m.season_id join competitions c on c.id = s.competition_id"
         " join teams h on h.id = m.home_team_id join teams a on a.id = m.away_team_id"
+        " left join internal.team_match_stats hx on hx.match_id = m.id and hx.team_id = h.id"
+        " left join internal.team_match_stats ax on ax.match_id = m.id and ax.team_id = a.id"
         " order by m.id"
     ):
         match = Match(*fields)
@@ -108,7 +116,10 @@ def load_history(
                 next_day = datetime.combine(day, time(), UTC)
                 match = replace(match, result_available_at=min(available, next_day))
             else:
-                match = replace(match, status="scheduled", home_goals=None, away_goals=None)
+                match = replace(
+                    match, status="scheduled", home_goals=None, away_goals=None,
+                    home_xg=None, away_xg=None,
+                )  # fmt: skip
         history[id_] = match
     return history, trained_until
 

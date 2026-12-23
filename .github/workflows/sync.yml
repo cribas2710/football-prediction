@@ -26,3 +26,8 @@ jobs:
       - run: futbol publish
       # Si un control falla, la tarea falla y GitHub avisa por correo.
       - run: futbol check
+      # Al final y aparte: si falla esta fuente, el resto de datos ya esta guardado.
+      - run: futbol stats
+        if: ${{ !cancelled() }}
+      - run: futbol team-stats
+        if: ${{ !cancelled() }}

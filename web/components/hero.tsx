@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { percent } from "@/lib/format";
 import { kitOf, shortName } from "@/lib/kits";
-import { surname, type Scorer } from "@/lib/players";
+import { surname, type PlayerRow } from "@/lib/players";
 import type { Match } from "@/lib/types";
 import { Kickoff } from "./clock";
 import { Kit } from "./kit";
@@ -9,7 +9,7 @@ import { Photo } from "./photo";
 import { ResultBar } from "./ui";
 
 /** Partido estelar: el estadio, el goleador de cada equipo y las probabilidades en el centro. */
-export function Hero({ match, players }: { match: Match; players: [Scorer | undefined, Scorer | undefined] }) {
+export function Hero({ match, players }: { match: Match; players: [PlayerRow | undefined, PlayerRow | undefined] }) {
   const f = match.forecast!;
   return (
     <Link href={`/partidos/${match.id}`} className="card group relative block h-[210px] overflow-hidden transition-colors hover:border-active">
@@ -39,7 +39,7 @@ export function Hero({ match, players }: { match: Match; players: [Scorer | unde
 }
 
 /** Con foto con licencia, la muestra. Si no, la camiseta del club en grande. */
-function Figure({ team, player, right = false }: { team: string; player?: Scorer; right?: boolean }) {
+function Figure({ team, player, right = false }: { team: string; player?: PlayerRow; right?: boolean }) {
   const fade = { maskImage: `linear-gradient(to ${right ? "left" : "right"}, #000 55%, transparent)` };
   return (
     <div className={`absolute inset-y-0 hidden w-[24%] max-w-[236px] sm:block ${right ? "right-0" : "left-0"}`}>

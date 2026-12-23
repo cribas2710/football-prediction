@@ -13,13 +13,13 @@ Actualizado: 22-dic-2026
 
 ## Para retomar
 
-**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Está en la rama `rediseno-web`, subida a GitHub y sin unir a `main`. **La web no está publicada.**
+**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Todo está unido a `main` (pull request #4). **La web no está publicada.**
 
 **Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
 
 **Siguiente paso:**
 1. 25 y 26-dic: comprobar que las tareas automáticas corren y que se guardan las primeras predicciones en vivo. Hasta el 22-dic consta una ejecución programada, correcta.
-2. Que decidas si se publican las cuotas y el +EV simulados. Mi recomendación: quitarlos de la versión pública.
+2. Datos reales de FPL-Core-Insights, en tres pasos: Jugadores (**hecho**, rama `estadisticas-jugadores`), después equipos y portada (xG, posesión; quitar PPDA) y al final el mapa de tiros.
 3. Con tu visto bueno al diseño, subir la rama y publicar en Vercel.
 
 ## Qué vamos a construir
@@ -34,7 +34,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Se muestra:** probabilidades, cuota justa (`1 ÷ probabilidad`), estadísticas, comparación con el mercado e historial completo de aciertos y fallos.
 
-**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. El +EV aparece en la versión local con cuotas simuladas; recomiendo quitarlo antes de publicar (decisión 42).
+**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. Las cuotas y el +EV simulados se quitaron de la web (decisión 50).
 
 ## Conclusión de viabilidad
 
@@ -74,6 +74,12 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - Su documentación incluye minutos, goles, asistencias, tarjetas, tiros y regates por jugador y partido. Falta comprobar temporadas históricas, calidad y el significado de los valores vacíos. Sus términos web hablan de uso "personal, no comercial" sin su consentimiento, así que hay que conservar el correo.
 - Sportmonks tiene los datos, pero prohíbe guardarlos o publicarlos sin permiso escrito.
 - The Odds API tiene cuotas de tiros por jugador, pero no de regates.
+
+- **FPL-Core-Insights** (gratis, en GitHub) da goles, asistencias, minutos, tiros, xG, xA y ocasiones creadas por jugador y partido. No trae regates. Sus minutos dan a veces menos partidos jugados que football-data.org; usamos solo los suyos. No aclara los permisos de sus fuentes: sirve para la web gratis, no para cobrar.
+- 7 de los 466 jugadores con minutos no tienen ficha en football-data.org. Las equivalencias dudosas se revisan a mano en `data/player_aliases.csv`.
+
+- **Ben Griffis** publica xG, PPDA y Field Tilt por equipo y partido desde 2021-22. Lo usamos en privado (`futbol team-stats`) para el modelo en prueba; publicar sus cifras exige su permiso.
+- **PitchAPI** ofrece gratis PPDA y otras métricas avanzadas y permite publicarlas. Es muy reciente y no dice de dónde salen sus datos: falta comprobarla (necesita `PITCHAPI_API_KEY` en `.env`).
 
 **Cuotas**
 - Primera captura (22-dic, casas británicas): 1X2 y BTTS en 10 de 10 partidos; Over/Under 2.5 en 8 de 10 y con 3 casas como máximo.
@@ -135,7 +141,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Elegir el nombre del proyecto (no bloquea).
 - [x] Reunir las referencias visuales para la fase 3.
 - [ ] Aprobar el rediseño de la web y su publicación.
-- [ ] Decidir si las cuotas y el +EV simulados se publican (decisión 42).
+- [x] Decidir si las cuotas y el +EV simulados se publican: se quitaron (decisión 50).
 - [ ] Poner el logo en `web/public/logos/leagues/premier-league.svg`, si tienes permiso para usarlo.
 
 **Míos**
@@ -152,9 +158,15 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 3: primera versión local (portada, partidos, partido, comparar, simular, estadísticas, equipos e historial).
 - [x] Fase 3: rediseño con tus referencias y simulador de partido.
 - [x] Fase 3: portada y Partidos según tus imágenes, y fotos de goleadores con créditos.
-- [ ] Fase 3: actualizar goleadores y plantillas de forma automática (hoy: `futbol players` a mano).
+- [x] Fase 3: estadísticas reales de jugador, con carga diaria (`futbol stats`).
+- [ ] Fase 3: comprobar la primera carga automática de `futbol stats`, cuando la rama esté en `main`.
+- [ ] Fase 3: xG y posesión reales en equipos y portada; después, mapa de tiros.
+- [ ] Verano de 2027: `futbol stats` fallará cada día hasta que la fuente publique la temporada nueva; pausarlo o adaptarlo.
+- [ ] Fase 3: actualizar plantillas, fotos y fichas de forma automática (hoy a mano: `futbol players`, `photos` y `profiles`).
 - [ ] Fase 3: publicar en Vercel, con tu aprobación.
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
+- [ ] Fase 2: comparar `poisson-xg` con `poisson` cuando haya suficientes partidos en vivo.
+- [ ] Comprobar PitchAPI con los partidos jugados antes de mostrar su PPDA.
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
@@ -166,7 +178,8 @@ En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesion
 |---|---|---|
 | Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
 | Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
-| xG, xGA, PPDA, valor de mercado y datos físicos | Ninguna fuente revisada los da con permiso | Sin fecha |
+| xG, xGA y posesión de equipos | Ya hay fuente (FPL-Core-Insights) | Siguiente paso |
+| PPDA, regates y valor de mercado | La fuente no los trae | Sin fecha |
 
 ## Fases
 

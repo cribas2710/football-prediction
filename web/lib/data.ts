@@ -1,4 +1,5 @@
 import "server-only";
+import type { PlayerStats } from "./players.ts";
 import type { Match, Matrix, Probabilities, Team } from "./types.ts";
 
 const COLUMNS =
@@ -24,6 +25,12 @@ export async function getSeason(): Promise<Match[]> {
       "&season.competition.code=eq.PL&order=kickoff_at,id",
   );
 }
+
+/** Totales de la temporada por jugador (FPL-Core-Insights). Los guarda `futbol stats`. */
+export const getPlayerStats = (season: string) => read<PlayerStats[]>(
+  "player_stats?select=player_code,football_data_id,name,position,played,minutes,goals,penalties,assists,shots,shots_on_target," +
+    `chances_created,xg,xa,through,team:teams!inner(name),season:seasons!inner(label)&season.label=eq.${season}&order=player_code`,
+);
 
 export async function getMatch(id: number) {
   const [match] = await read<(Match & { forecast: (Probabilities & { score_matrix: Matrix }) | null })[]>(

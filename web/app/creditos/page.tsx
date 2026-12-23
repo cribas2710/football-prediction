@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { photoCredits } from "@/lib/player-data";
 
-export const metadata: Metadata = { title: "Créditos de las fotos" };
+export const metadata: Metadata = { title: "Créditos" };
 
 export default function Page() {
   return (
     <div className="grid grid-cols-1 gap-4">
-      <h1 className="text-2xl">Créditos de las fotos</h1>
+      <h1 className="text-2xl">Créditos</h1>
+      <p className="max-w-[70ch] text-sm text-soft">Estadísticas de jugador de <a href="https://github.com/olbauday/FPL-Core-Insights" className="underline decoration-line underline-offset-4 hover:text-text">FPL-Core-Insights</a>. Edad, altura y país de <a href="https://www.wikidata.org" className="underline decoration-line underline-offset-4 hover:text-text">Wikidata</a> (CC0).</p>
+      <h2 className="mt-2 text-lg">Fotos</h2>
       <p className="max-w-[70ch] text-sm text-soft">Fotos de Wikimedia Commons con licencia libre, recortadas para encuadrar la cara. Ni los jugadores ni los autores avalan esta web.</p>
       <ul className="card grid gap-x-8 p-4 text-sm sm:px-5 md:grid-cols-2">
         {photoCredits.map((c) => (

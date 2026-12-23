@@ -19,12 +19,9 @@ export const DATA_SOURCE_STATUS = {
   btts: { isSimulated: false },
   last5: { isSimulated: false },
   // Jugadores
-  playerGoals: { isSimulated: false },
-  playerXg: { isSimulated: true },
   playerShots: { isSimulated: true },
   lineups: { isSimulated: true },
   // Partidos
-  odds: { isSimulated: true },
   matchEvents: { isSimulated: true },
 } satisfies Record<string, { isSimulated: boolean }>;
 
