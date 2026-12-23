@@ -75,8 +75,10 @@ export function Trends({ list }: { list: Trend[] }) {
   );
 }
 
-export function ExactScore({ matrix, home, away }: { matrix: Matrix; home: string; away: string }) {
-  const [all, setAll] = useState(false);
+export function ExactScore({ matrix, home, away, title = "Marcador exacto", note, open = false }: {
+  matrix: Matrix; home: string; away: string; title?: string; note?: ReactNode; open?: boolean;
+}) {
+  const [all, setAll] = useState(open);
   // La ultima fila y columna agrupan "o mas".
   const last = all ? 5 : 3;
   const cells = Array.from({ length: last + 1 }, () => new Array<number>(last + 1).fill(0));
@@ -86,7 +88,7 @@ export function ExactScore({ matrix, home, away }: { matrix: Matrix; home: strin
   const label = (n: number) => (n === last ? `${n}+` : n);
   const one = (p: number) => `${(p * 100).toFixed(1)}%`;
   return (
-    <Panel title="Marcador exacto" action={<More open={all} onClick={() => setAll(!all)} />}>
+    <Panel title={title} note={note} action={<More open={all} onClick={() => setAll(!all)} />}>
       <div className="grid gap-6 px-4 py-4 sm:px-5 lg:grid-cols-2">
         <table className="w-full border-separate border-spacing-1 text-center text-[13px]">
           <caption className="mb-2 text-left text-sm font-semibold">{home} (filas) y {away} (columnas)</caption>

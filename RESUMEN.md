@@ -15,14 +15,14 @@ Actualizado: 22-dic-2026
 
 **Último día de trabajo (22-dic):**
 - **Ya en `main`:** lista de Jugadores con estadísticas reales, métricas reales de equipo, nuestro Elo y mejores fotos (pull requests #5, #6 y #7).
-- **Solo en tu computadora:** mapa de tiros, alineaciones reales y probabilidades por jugador (rama `tiros-y-alineaciones`, sin subir). Sus tablas ya están en Supabase, con los 160 partidos jugados.
+- **En un pull request, sin unir a `main`:** mapa de tiros, alineaciones reales, probabilidades por jugador y simulador con goles esperados en vez de un solo marcador (rama `tiros-y-alineaciones`). Sus tablas ya están en Supabase, con los 160 partidos jugados.
 - Te quedas con las camisetas propias por ahora; los escudos necesitan permiso de los clubes.
 - **La web no está publicada.**
 
 **Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
 
 **Siguiente paso:**
-1. Subir la rama `tiros-y-alineaciones` y unirla a `main`, con tu aprobación.
+1. Revisar el simulador en el navegador y unir la rama `tiros-y-alineaciones` a `main`, con tu aprobación.
 2. 25 y 26-dic: comprobar que se guardan las primeras predicciones en vivo de los cuatro modelos.
 3. Con tu visto bueno al diseño, publicar en Vercel.
 

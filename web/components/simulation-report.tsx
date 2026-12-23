@@ -3,25 +3,21 @@ import type { ReactNode } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { decimal, percent } from "@/lib/format";
 import { kitOf } from "@/lib/kits";
-import { topScores } from "@/lib/markets";
 import type { Backtest, MatchEvent, Side } from "@/lib/match-sim";
 import { surname } from "@/lib/players";
 import { note } from "@/lib/data-source";
 import { BallIcon, CardIcon } from "./icons";
+import { ExactScore } from "./match-blocks";
 import { shareOf, TIMES, type Run } from "./simulator";
 import { Panel } from "./ui";
 
 const TICK = { fill: "var(--color-soft)", fontSize: 12 };
 const box = "rounded-xl border border-active bg-raised px-3 py-2 text-[13px] shadow-glow";
 
-export function SimulationReport({ run, names, codes, records, children }: {
-  run: Run; names: Record<Side, string>; codes: Record<Side, string>; records: [Backtest, Backtest]; children: ReactNode;
+export function SimulationReport({ run, names, records, children }: {
+  run: Run; names: Record<Side, string>; records: [Backtest, Backtest]; children: ReactNode;
 }) {
   const { counts, density, lambdas } = run;
-  const scores = topScores(counts, 10);
-  const others = 1 - scores.reduce((s, x) => s + x.p, 0) / TIMES;
-  const bars = [...scores.map((s) => ({ name: `${s.home} - ${s.away}`, p: s.p / TIMES, color: s.home > s.away ? "bg-home" : s.home < s.away ? "bg-away" : "bg-dim" })), { name: "Otros", p: others, color: "bg-raised" }];
-  const top = scores[0].p / TIMES;
   const curve = density.home.map((d, i) => ({ x: d.x, home: d.y, away: density.away[i].y }));
   const legend = (
     <span className="flex gap-4 text-[13px] text-soft">{(["home", "away"] as const).map((s) => <span key={s} className="flex items-center gap-2"><span className={`size-2.5 rounded-full ${s === "home" ? "bg-home" : "bg-away"}`} />{names[s]}</span>)}</span>
@@ -34,19 +30,11 @@ export function SimulationReport({ run, names, codes, records, children }: {
   return (
     <section id="analisis" className="scroll-mt-32">
       <h2 className="my-3 text-[15px] text-soft">ANÁLISIS DEL MODELO Y VALIDACIÓN PREDICTIVA</h2>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel title="Distribución de marcadores simulados" note={`Frecuencia en ${TIMES.toLocaleString("en-US")} partidos`}>
-          <ul className="grid gap-2 px-4 py-4 sm:px-5">
-            {bars.map((b, i) => (
-              <li key={b.name} className="grid grid-cols-[44px_1fr] items-center gap-3 text-[13px]">
-                <span className="text-right whitespace-nowrap text-soft">{b.name}</span>
-                <span className="flex items-center gap-2.5">{b.name !== "Otros" && <span aria-hidden className={`h-3.5 rounded ${b.color}`} style={{ width: `${(b.p / top) * 48}%` }} />}<b className="font-semibold">{decimal(b.p * 100)}%</b><span className="truncate text-xs text-soft">{i === 0 ? "Marcador más probable" : b.name === "Otros" ? "Todos los demás juntos" : ""}</span></span>
-              </li>
-            ))}
-          </ul>
-          <p className="flex flex-wrap gap-4 px-4 pb-4 text-[13px] text-soft sm:px-5">{[["bg-home", `Gana ${codes.home}`], ["bg-dim", "Empate"], ["bg-away", `Gana ${codes.away}`]].map(([c, t]) => <span key={t} className="flex items-center gap-2"><span className={`size-2.5 rounded-full ${c}`} />{t}</span>)}</p>
-        </Panel>
-
+      <div id="marcadores" className="scroll-mt-32">
+        <ExactScore open matrix={counts.map((row) => row.map((n) => n / TIMES))} home={names.home} away={names.away}
+          title="Marcadores simulados" note={`Frecuencia de cada marcador en ${TIMES.toLocaleString("en-US")} partidos`} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Curva de goles esperados (xG Monte Carlo)" note={["Líneas: media del modelo", note(["matchEvents"]) && "Forma de la curva: datos simulados"].filter(Boolean).join(" • ")} action={legend}>
           <div className="grid gap-4 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_140px] sm:px-5">
             <div className="h-[290px]">
@@ -66,11 +54,11 @@ export function SimulationReport({ run, names, codes, records, children }: {
             <dl className="grid content-center gap-4 max-sm:grid-cols-2">{facts.map(([k, v]) => <div key={k}><dt className="text-[13px] text-soft">{k}</dt><dd className="figures text-lg">{v}</dd></div>)}</dl>
           </div>
         </Panel>
+        <Record names={names} records={records} />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,56fr)_minmax(0,44fr)]">
-        <Record names={names} records={records} />
-        <Panel id="momentum" title="Línea de tiempo de momentum simulado" note={note(["matchEvents"])} action={legend}>
+      <div className="mt-4">
+        <Panel id="momentum" title="Línea de tiempo de momentum simulado" note={[`${run.single ? "Partido al azar" : "Partido de ejemplo"}: ${run.score.home}-${run.score.away}`, note(["matchEvents"])].filter(Boolean).join(" • ")} action={legend}>
           <div className="h-[250px] px-3 pt-4 sm:px-5">
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 250 }}>
               <AreaChart data={wave} margin={{ top: 12, right: 12, bottom: 0, left: 12 }}>
