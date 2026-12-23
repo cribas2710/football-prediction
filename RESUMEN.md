@@ -160,7 +160,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 3: portada y Partidos según tus imágenes, y fotos de goleadores con créditos.
 - [x] Fase 3: estadísticas reales de jugador, con carga diaria (`futbol stats`).
 - [ ] Fase 3: comprobar la primera carga automática de `futbol stats`, cuando la rama esté en `main`.
-- [ ] Fase 3: xG y posesión reales en equipos y portada; después, mapa de tiros.
+- [x] Fase 3: xG y posesión reales en equipos y portada; después, mapa de tiros.
 - [ ] Verano de 2027: `futbol stats` fallará cada día hasta que la fuente publique la temporada nueva; pausarlo o adaptarlo.
 - [ ] Fase 3: actualizar plantillas, fotos y fichas de forma automática (hoy a mano: `futbol players`, `photos` y `profiles`).
 - [ ] Fase 3: publicar en Vercel, con tu aprobación.
@@ -169,19 +169,20 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Comprobar PitchAPI y sustituir las métricas simuladas de equipo por las reales.
 - [x] Poner `PITCHAPI_API_KEY` en los secretos de GitHub.
 - [x] Mostrar nuestro Elo y mejorar las fotos de los 50 primeros. Sin foto libre: Alysson, Thierno Barry, Diego Gómez y Johan Manzambi.
-- [ ] Mapa de tiros, alineaciones y tiros de jugador reales (PitchAPI).
+- [x] Mapa de tiros, alineaciones y tiros de jugador reales (PitchAPI).
+- [ ] Alineación confirmada antes del partido: PitchAPI la publica cerca del inicio; haría falta una tarea en esa hora.
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
 ## Qué pediste para la web y aún no tiene datos reales
 
-En la web local, las alineaciones, los tiros de jugador y las jugadas del simulador son simulados y llevan aviso; las métricas de equipo ya son reales. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
+En la web local, solo son simuladas las jugadas y notas del simulador, y llevan aviso; las métricas de equipo, los tiros y las alineaciones ya son reales. Antes de un partido se muestra el último once de cada equipo, no una predicción. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|
 | Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
 | Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
-| Mapa de tiros, alineaciones y regates | Ya hay fuente (PitchAPI) | Siguiente paso |
+| Regates por jugador | Ya hay fuente (PitchAPI) | Sin fecha |
 | Valor de mercado | Sin fuente | Sin fecha |
 
 ## Fases

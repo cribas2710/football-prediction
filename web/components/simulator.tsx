@@ -114,7 +114,7 @@ export function Simulator({ match, matrix: base, xi, forms, ball, venue, records
       `Más de 2.5 goles: ${percent(shareOf(run.counts, (h, a) => h + a > 2))}`, `Ambos marcan: ${percent(shareOf(run.counts, (h, a) => h > 0 && a > 0))}`, "",
       "Marcadores más frecuentes:", ...topScores(run.counts, 10).map((s) => `  ${s.home}-${s.away}: ${decimal((s.p / TIMES) * 100)}%`), "",
       "Jugadas (inventadas por la simulación):", ...run.events.map(line), "",
-      "Los marcadores salen de nuestro modelo. Jugadores, minutos, tarjetas y demás estadísticas son datos simulados.",
+      "Los marcadores salen de nuestro modelo. Quién marca, los minutos, las tarjetas y demás estadísticas son datos simulados.",
     ].join("\r\n");
     const url = URL.createObjectURL(new Blob(["\ufeff", text], { type: "text/plain;charset=utf-8" }));
     Object.assign(document.createElement("a"), { href: url, download: `simulacion-${codes.home}-${codes.away}.txt`.toLowerCase() }).click();
@@ -144,7 +144,7 @@ export function Simulator({ match, matrix: base, xi, forms, ball, venue, records
           <Link href={`/partidos/${match.id}`} className="text-home hover:underline">← Volver al partido</Link>
           <span className="flex items-center gap-2 text-soft"><LeagueLogo slug={leagueByCode(match.season.competition.code).slug} size={22} />
             {match.season.competition.name.toUpperCase()}{match.matchday && ` • JORNADA ${match.matchday}`} — SIMULADOR DE PARTIDO IA</span>
-          <span className="sm:ml-auto"><SimulatedBanner metrics={["lineups", "matchEvents"]}>Marcadores: modelo • Jugadas y notas: datos simulados</SimulatedBanner></span>
+          <span className="sm:ml-auto"><SimulatedBanner metrics={["matchEvents"]}>Marcadores: modelo • Onces: {match.status === "finished" ? "los del partido" : "los del último partido"} • Jugadas y notas: datos simulados</SimulatedBanner></span>
         </div>
 
         <MatchHead match={match} forms={forms} foot={phase === "ready" ? (
@@ -267,8 +267,7 @@ function Squad({ xi, side, run, lambda }: { xi: Lineup; side: Side; run?: Run; l
                   <span className="figures w-7 text-right text-sm">{decimal(run.marks.get(playerKey(side, p))!)}</span>
                 </>
               ) : (
-                <><span className="figures text-sm">{p.rating}</span>
-                  <span className="h-1.5 w-11 overflow-hidden rounded-full bg-raised" title={`Condición física: ${p.fitness}%`}><span className="block h-full rounded-full bg-mint" style={{ width: `${p.fitness}%` }} /></span></>
+                <span className="text-xs whitespace-nowrap text-soft" title="Goles y partidos jugados esta temporada"><span className={p.totals.goals ? "font-semibold text-text" : ""}>{p.totals.goals} G</span> • {p.totals.played} PJ</span>
               )}
             </li>
           );

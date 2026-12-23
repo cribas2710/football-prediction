@@ -18,9 +18,9 @@ export const DATA_SOURCE_STATUS = {
   over25: { isSimulated: false },
   btts: { isSimulated: false },
   last5: { isSimulated: false },
-  // Jugadores
-  playerShots: { isSimulated: true },
-  lineups: { isSimulated: true },
+  // Jugadores, reales: PitchAPI
+  playerShots: { isSimulated: false },
+  lineups: { isSimulated: false },
   // Partidos
   matchEvents: { isSimulated: true },
 } satisfies Record<string, { isSimulated: boolean }>;

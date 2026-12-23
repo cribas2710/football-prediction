@@ -1,5 +1,7 @@
 import "server-only";
+import type { PlayerLine, Sheet } from "./lineup.ts";
 import type { PlayerStats } from "./players.ts";
+import type { Shot } from "./shots.ts";
 import type { Match, Matrix, Probabilities, Team, TeamMetrics, TeamRating } from "./types.ts";
 
 const COLUMNS =
@@ -31,6 +33,21 @@ export const getTeamMetrics = (season: string) => read<TeamMetrics[]>(
   "team_match_metrics?select=match_id,team_id,xg,xg_set_piece,xg_on_target,possession,field_tilt,opponent_passes,defensive_actions," +
     `progressive_passes,direct_attacks,match:matches!inner(season:seasons!inner(label))&match.season.label=eq.${season}&order=match_id,team_id`,
 );
+
+const inside = (matches: number[]) => `match_id=in.(${matches.join(",")})`;
+
+/** Alineacion y cifras de cada jugador del equipo en esos partidos (PitchAPI). Por equipo no se llega al tope de 1000 filas. */
+export const getPlayerLines = async (team: number, matches: number[]) => matches.length ? read<PlayerLine[]>(
+  "match_players?select=match_id,team_id,number,starter,captain,x,y,played,minutes,assists,xa,goals,shots,xg,footballer:footballers(id,name,player_code)" +
+    `&team_id=eq.${team}&${inside(matches)}&order=match_id,footballer_id`,
+) : [];
+export const getSheets = async (team: number, matches: number[]) => matches.length ? read<Sheet[]>(
+  `match_lineups?select=match_id,team_id,formation,coach&team_id=eq.${team}&${inside(matches)}`,
+) : [];
+export const getShots = async (matches: number[]) => matches.length ? read<Shot[]>(
+  "match_shots?select=match_id,number,team_id,minute,added,x,y,xg,own_goal,outcome,body,situation,footballer:footballers(name)" +
+    `&${inside(matches)}&order=match_id,number`,
+) : [];
 
 /** Elo actual. Lo recalcula `futbol publish`. */
 export const getTeamRatings = () => read<TeamRating[]>("team_ratings?select=team_id,elo");

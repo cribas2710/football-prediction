@@ -5,9 +5,10 @@ import { anySimulated, DATA_SOURCE_STATUS, note } from "./data-source.ts";
 import { decimal, signed } from "./format.ts";
 import { firstDirection, sortRows, type Column } from "./sorting.ts";
 import { surname } from "./players.ts";
-import { lineup } from "./lineup.ts";
+import { contributions, lineup, roleAt, type PlayerLine } from "./lineup.ts";
 import { backtest, matchEvents, momentum, ratings, tacticalMatrix } from "./match-sim.ts";
 import { seeded } from "./random.ts";
+import { describe, minuteOf, place, sideOf, summary, type Shot } from "./shots.ts";
 import type { Match, TeamMetrics } from "./types.ts";
 
 const teams = [1, 2, 3, 4].map((id) => ({ id, name: `Club ${id}` }));
@@ -103,30 +104,65 @@ test("apellido corto para el campo", () => {
     ["Haaland", "van Dijk", "Alysson", "Calvert-Lewin"]);
 });
 
-const squad = [
-  ...Array.from({ length: 3 }, (_, i) => ({ id: i, name: `P ${i}`, position: "Goalkeeper" })),
-  ...Array.from({ length: 7 }, (_, i) => ({ id: 10 + i, name: `D ${i}`, position: "Defence" })),
-  ...Array.from({ length: 6 }, (_, i) => ({ id: 20 + i, name: `M ${i}`, position: "Midfield" })),
-  ...Array.from({ length: 5 }, (_, i) => ({ id: 30 + i, name: `F ${i}`, position: "Offence" })),
-];
-const scorers = [{ id: 34, name: "F 4", team: "Club 1", position: "Offence", played: 16, goals: 9, assists: 2, penalties: null }];
+const line = (match_id: number, n: number, extra: Partial<PlayerLine> = {}): PlayerLine => ({
+  match_id, team_id: 1, number: n, starter: n <= 11, captain: n === 2, x: n === 1 ? 0.1 : n === 11 ? 0.87 : 0.29, y: 0.5,
+  played: n <= 12, minutes: n <= 11 ? 90 : n === 12 ? 10 : null, assists: 0, xa: 0.05, goals: 0, shots: 1, xg: 0.1,
+  footballer: { id: `p${n}`, name: `P ${n}`, player_code: n === 3 ? null : n }, ...extra,
+});
+const lines = [1, 2, 3].flatMap((m) => Array.from({ length: 13 }, (_, i) => line(m, i + 1, i === 9 ? { goals: 1, xg: 0.9 } : {})));
+const xiOf = (team: string) => lineup(team, { match_id: 3, team_id: 1, formation: "4-3-3", coach: null }, lines, new Set([1, 2]), (code) => ({ follow: code * 10 }));
 
-test("alineacion: once distintos, un portero y el goleador dentro", () => {
-  const xi = lineup("Club 1", squad, scorers);
-  assert.equal(xi.starters.length, 11);
-  assert.equal(new Set(xi.starters.map((p) => p.id)).size, 11);
-  assert.equal(xi.starters.filter((p) => p.position === "Goalkeeper").length, 1);
-  assert.ok(xi.starters.some((p) => p.id === 34));
-  assert.ok(xi.bench.every((b) => !xi.starters.some((s) => s.id === b.id)));
+test("alineacion: once del partido y totales solo de los partidos anteriores", () => {
+  const xi = xiOf("Club 1");
+  assert.deepEqual([xi.starters.length, xi.bench.length, xi.entered.map((p) => p.id)], [11, 2, ["p12"]]);
+  const scorer = xi.starters.find((p) => p.id === "p10")!;
+  assert.deepEqual([scorer.totals.goals, scorer.totals.played, scorer.totals.n, scorer.follow], [2, 2, 2, 100]);
+  assert.equal(xi.starters.find((p) => p.id === "p3")!.follow, null); // sin identificar: no se adivina
+});
+
+test("un partido sin minutos conocidos cuenta como jugado, pero no en las medias", () => {
+  const some = lines.map((l) => (l.match_id === 1 ? { ...l, minutes: null } : l));
+  const xi = lineup("Club 1", { match_id: 3, team_id: 1, formation: "4-3-3", coach: null }, some, new Set([1, 2]), () => ({ follow: 1 }));
+  const { totals } = xi.starters.find((p) => p.id === "p10")!;
+  assert.deepEqual([totals.played, totals.goals, totals.n, totals.xg], [2, 2, 1, 0.9]);
+});
+
+test("puesto segun el lugar en el dibujo", () => {
+  assert.deepEqual([[0.1, 0.5], [0.29, 0.88], [0.29, 0.79], [0.29, 0.13], [0.49, 0.88], [0.49, 0.3], [0.68, 0.16], [0.68, 0.7], [0.87, 0.5]].map(([x, y]) => roleAt(x, y)),
+    ["POR", "LD", "DFC", "LI", "CAD", "MC", "EI", "MCO", "DC"]);
+});
+
+test("reparto de goles: quien tiene mas ocasiones, mas probabilidad, y mas goles del equipo la suben", () => {
+  const [low, high] = [1, 2].map((lambda) => contributions(xiOf("Club 1"), lambda));
+  const of = (list: typeof low, id: string) => list.find((c) => c.player.id === id)!;
+  assert.ok(of(low, "p10").goal > of(low, "p4").goal);
+  assert.ok(of(high, "p10").goal > of(low, "p10").goal && of(high, "p10").shot > of(low, "p10").shot);
+  assert.equal(of(low, "p1").goal < 0.02, true);
+  // La suma de goles esperados de los titulares es el 83% de los del equipo.
+  assert.ok(Math.abs(low.reduce((t, c) => t - Math.log(1 - c.goal), 0) - 0.83) < 1e-9);
+});
+
+const shot = (extra: Partial<Shot> = {}): Shot => ({
+  match_id: 1, number: 1, team_id: 1, minute: 45, added: 2, x: 100, y: 20, xg: 0.25, own_goal: false, outcome: "goal", body: "Header", situation: "FromCorner",
+  footballer: { name: "P 9" }, ...extra,
+});
+test("mapa de tiros: cada equipo ataca hacia su lado y la propia puerta cuenta para el rival", () => {
+  const list = [shot(), shot({ team_id: 2, outcome: "saved" }), shot({ team_id: 2, x: 3, y: 30, xg: 0, own_goal: true })].map((s) => ({ ...s, side: sideOf(s, 1) }));
+  assert.deepEqual(list.map((s) => s.side), ["home", "away", "home"]);
+  assert.deepEqual(list.map(place), [{ x: 100, y: 48 }, { x: 5, y: 20 }, { x: 102, y: 30 }]);
+  const [h, a] = [summary(list, "home"), summary(list, "away")];
+  assert.deepEqual([h.goals, h.shots, h.onTarget, h.xg, h.inside], [2, 1, 1, 0.25, 1]);
+  assert.deepEqual([a.goals, a.shots, a.onTarget], [0, 1, 1]);
+  assert.deepEqual([minuteOf(list[0]), describe(list[0])], ["45+2'", "Gol, de cabeza, tras un córner"]);
 });
 
 test("el partido simulado respeta el marcador y los eventos caben en 90 minutos", () => {
-  const xi = [lineup("Club 1", squad, scorers), lineup("Club 2", squad, [])] as const;
+  const xi = [xiOf("Club 1"), xiOf("Club 2")] as const;
   const events = matchEvents(xi, { home: 2, away: 1 }, seeded("x"));
   const goals = (side: string) => events.filter((e) => e.type === "goal" && e.side === side).length;
   assert.deepEqual([goals("home"), goals("away")], [2, 1]);
   assert.ok(events.every((e, i) => e.minute >= 1 && e.minute <= 90 && (i === 0 || events[i - 1].minute <= e.minute)));
-  assert.ok(events.every((e) => e.type !== "goal" || e.player.position !== "Goalkeeper"));
+  assert.ok(events.every((e) => e.type !== "goal" || e.player.role !== "POR"));
   const marks = ratings(xi, events, { home: 2, away: 1 }, seeded("y"));
   assert.equal(marks.size, 22);
   assert.ok([...marks.values()].every((n) => n >= 4 && n <= 10));
