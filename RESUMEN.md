@@ -180,8 +180,8 @@ En la web local, las alineaciones, los tiros de jugador y las jugadas del simula
 |---|---|---|
 | Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
 | Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
-| xG, xGA y posesión de equipos | Ya hay fuente (FPL-Core-Insights) | Siguiente paso |
-| PPDA, regates y valor de mercado | La fuente no los trae | Sin fecha |
+| Mapa de tiros, alineaciones y regates | Ya hay fuente (PitchAPI) | Siguiente paso |
+| Valor de mercado | Sin fuente | Sin fecha |
 
 ## Fases
 
