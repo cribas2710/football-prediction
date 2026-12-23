@@ -78,7 +78,7 @@ const recent = (r: TeamStats) => r.form.slice(-5).reduce((s, x) => s + (x === "W
 
 type Spec = { title: string; note?: string; value: (r: TeamStats) => number; show: (n: number) => string; lowest?: boolean; delta?: boolean; relative?: boolean };
 export const RANKINGS = {
-  elo: { title: "Fuerza del equipo (Elo)", note: "Según sus resultados en Premier y Championship", value: (r) => r.elo, show: (n) => decimal(n, 0), relative: true },
+  elo: { title: "Fuerza del equipo (Elo)", note: "Según todos sus resultados", value: (r) => r.elo, show: (n) => decimal(n, 0), relative: true },
   possession: { title: "Mayor posesión (%)", note: note(["possession"]), value: (r) => r.possession, show: (n) => `${decimal(n)}%` },
   pressure: { title: "Mayor presión (menor PPDA)", note: note(["ppda"]), value: (r) => r.ppda, show: (n) => decimal(n), lowest: true },
   finishing: { title: "Diferencia de goles (G − xG)", note: note(["xg"]), value: (r) => r.gDiff, show: (n) => signed(n, 1), delta: true },
@@ -89,7 +89,7 @@ export const RANKINGS = {
   over25: { title: "Más de 2.5 goles", note: note(["over25"]), value: (r) => r.over25 / r.played, show: percent },
 } satisfies Record<string, Spec>;
 
-export function Ranking({ rows, kind }: Props & { kind: keyof typeof RANKINGS }) {
+export function Ranking({ rows, kind, top = 5 }: Props & { kind: keyof typeof RANKINGS; top?: number }) {
   const [all, setAll] = useState(false);
   const { title, note: warning, value, show, lowest, delta, relative }: Spec = RANKINGS[kind];
   const list = rows.toSorted((a, b) => (lowest ? value(a) - value(b) : value(b) - value(a)));
@@ -101,7 +101,7 @@ export function Ranking({ rows, kind }: Props & { kind: keyof typeof RANKINGS })
   return (
     <Panel title={title} note={warning || undefined}>
       <ol className="px-4 py-2 sm:px-5">
-        {list.slice(0, all ? undefined : 5).map((r) => {
+        {list.slice(0, all ? undefined : top).map((r) => {
           const n = value(r);
           return (
             <li key={r.team.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 py-1.5 text-sm">

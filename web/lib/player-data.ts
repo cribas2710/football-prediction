@@ -4,7 +4,7 @@ import credits from "@/data/photos.json";
 import profiles from "@/data/profiles.json";
 import { getPlayerStats } from "./data.ts";
 import { lineup } from "./lineup.ts";
-import type { Photo } from "./photos.ts";
+import { photoSrc, type Photo } from "./photos.ts";
 import { playerRows, teamGoals, type PlayerRow, type Profile, type Scorer, type SquadPlayer } from "./players.ts";
 import type { Match } from "./types.ts";
 
@@ -14,7 +14,7 @@ const photos = credits as Record<string, Credit>;
 export const photoCredits = Object.entries(photos).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.name.localeCompare(b.name, "es"));
 const photoOf = (id: number): Photo | undefined => {
   const p = photos[id];
-  return p?.focus && { src: `/players/${id}.jpg`, ratio: p.ratio, focus: p.focus as Photo["focus"] };
+  return p?.focus && { src: photoSrc(id, p.source), ratio: p.ratio, focus: p.focus as Photo["focus"] };
 };
 
 /** Lo genera `futbol players` a partir de football-data.org. */
