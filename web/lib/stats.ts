@@ -74,6 +74,22 @@ export function streak(form: Result[]) {
   return { result, length };
 }
 
+/** Favorito de cada partido por jugar, del mas claro al menos claro. El empate no cuenta como favorito. */
+export function clearest(matches: Match[], limit = 5) {
+  return matches.filter((m) => m.status === "scheduled" && m.forecast).map((match) => {
+    const { p_home, p_away } = match.forecast!;
+    return p_home >= p_away ? { match, side: "home" as const, p: p_home } : { match, side: "away" as const, p: p_away };
+  }).sort((a, b) => b.p - a.p).slice(0, limit);
+}
+
+/** Rachas vivas de dos o mas partidos, de la mas larga a la mas corta. */
+export function runs<R extends Pick<Row, "team" | "form">>(rows: R[]) {
+  const longest = (keeps: (r: Result) => boolean) => rows
+    .map((row) => ({ row, length: row.form.length - 1 - row.form.findLastIndex((r) => !keeps(r)) }))
+    .filter((r) => r.length > 1).sort((a, b) => b.length - a.length);
+  return { winning: longest((r) => r === "W"), unbeaten: longest((r) => r !== "L"), winless: longest((r) => r !== "W") };
+}
+
 export function meetings(matches: Match[], teamId: number) {
   const summary = { wins: 0, draws: 0, losses: 0, over25: 0, btts: 0, goals: 0, total: 0 };
   for (const m of matches.filter(isFinished)) {

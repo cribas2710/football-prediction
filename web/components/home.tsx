@@ -8,6 +8,7 @@ import type { Match } from "@/lib/types";
 import { LeagueLogo } from "./league-logo";
 import { LeaguesNav } from "./leagues-nav";
 import { PlayerTable } from "./player-table";
+import { Favourites, Runs } from "./side-panels";
 import { AttackDefence, GoalsChart, PointsChart, PressureChart, Ranking } from "./team-charts";
 import { Standings } from "./team-tables";
 import { quietButtonClass } from "./ui";
@@ -18,13 +19,13 @@ export function HomeBoard({ hero, rows, players, matches, renderedAt }: {
 }) {
   const [slug, setSlug] = useState(DEFAULT_LEAGUE.slug);
   const league = leagueBySlug(slug);
-  const goals = <><Ranking rows={rows} kind="btts" /><Ranking rows={rows} kind="over25" /></>;
+  const guide = <><Favourites matches={matches} renderedAt={renderedAt} /><Runs rows={rows} /></>;
   return (
     <div className="grid grid-cols-1 gap-4">
       <h1 className="sr-only">Proyecto FP: {league.name}</h1>
       {/* Las tres columnas bajan con la pagina: debajo, las graficas usan todo el ancho. */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_290px] min-[93.75rem]:grid-cols-[240px_minmax(0,1fr)_310px]">
-        <div className="grid grid-cols-1 gap-4 max-lg:hidden"><LeaguesNav active={slug} onChange={setSlug} />{league.code && goals}</div>
+        <div className="grid grid-cols-1 gap-4 max-lg:hidden"><LeaguesNav active={slug} onChange={setSlug} />{league.code && guide}</div>
         <details className="lg:hidden">
           <summary className="card flex h-11 items-center gap-2.5 px-4 text-sm font-medium"><LeagueLogo slug={slug} size={20} />{league.name}<span className="ml-auto text-[13px] text-soft">Cambiar liga</span></summary>
           <div className="mt-2"><LeaguesNav active={slug} onChange={setSlug} /></div>
@@ -52,13 +53,14 @@ export function HomeBoard({ hero, rows, players, matches, renderedAt }: {
       </div>
       {league.code && (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[87.5rem]:grid-cols-4">
-            <AttackDefence rows={rows} />
-            <PointsChart rows={rows} />
-            <GoalsChart rows={rows} title="Goles reales y esperados (xG)" wide={false} />
-            <PressureChart rows={rows} title="Presión y dominio" wide={false} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden">{guide}</div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <AttackDefence rows={rows} wide />
+            <PointsChart rows={rows} wide />
+            <GoalsChart rows={rows} title="Goles reales y esperados (xG)" />
+            <PressureChart rows={rows} title="Presión y dominio" />
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden">{goals}</div>
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2"><Ranking rows={rows} kind="btts" /><Ranking rows={rows} kind="over25" /></div>
           <Link href="/estadisticas" className={`${quietButtonClass} justify-self-center`}>Ver todas las estadísticas</Link>
         </>
       )}

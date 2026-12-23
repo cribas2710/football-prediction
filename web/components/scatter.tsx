@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { kitOf } from "@/lib/kits";
 import { freeLabels } from "@/lib/stats";
@@ -9,6 +10,8 @@ export type Corners = { topLeft?: string; topRight?: string; bottomLeft?: string
 
 type Marked = Point & { label: boolean };
 
+/** Lo que ocupan el eje vertical y los margenes, en pixeles. */
+const AXES = 52;
 const TICK = { fill: "var(--color-soft)", fontSize: 12 };
 const PLACE: Record<keyof Corners, string> = {
   topLeft: "top-3 left-10", topRight: "top-3 right-6 text-right", bottomLeft: "bottom-9 left-10", bottomRight: "right-6 bottom-9 text-right",
@@ -20,12 +23,20 @@ export function Plot({ points, x, y, domain, ticks, reversed = false, diagonal =
   diagonal?: boolean; middle?: { x: number; y: number }; format?: "number" | "whole" | "percent"; corners?: Corners; wide?: boolean;
 }) {
   const tick = (v: number) => (format === "percent" ? `${Math.round(v * 100)}%` : v.toFixed(format === "whole" ? 0 : 1));
-  const labels = freeLabels(points, domain, { reversed, width: wide ? 520 : 320 });
+  // Las siglas que caben dependen del ancho real: en el celular se muestran menos.
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(wide ? 520 : 320);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => { if (entry.contentRect.width > AXES) setWidth(entry.contentRect.width - AXES); });
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
+  const labels = freeLabels(points, domain, { reversed, width });
   const data = points.map((p, i) => ({ ...p, label: labels[i] }));
   return (
     <figure className="px-3 pt-3 pb-3 sm:px-5">
       <p className="mb-1 text-[13px] text-soft">{y}</p>
-      <div className="relative h-[320px] sm:h-[340px]">
+      <div ref={box} className="relative h-[320px] sm:h-[340px]">
         {(Object.keys(corners) as (keyof Corners)[]).map((k) => (
           <span key={k} aria-hidden className={`pointer-events-none absolute text-[11px] font-medium text-soft/80 ${PLACE[k]}`}>{corners[k]}</span>
         ))}

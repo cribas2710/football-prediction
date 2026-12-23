@@ -81,7 +81,7 @@ test("lo que falta va al final en los dos sentidos", () => {
 
 test("jugadores: sin asistencias conocidas no se inventa el total", () => {
   const base = { id: 7, name: "Erling Haaland", team: "Manchester City", position: "Offence", played: 16, goals: 15, penalties: 1 };
-  const [a, b] = playerRows([{ ...base, assists: null }, { ...base, id: 8, assists: 3 }]);
+  const [b, a] = playerRows([{ ...base, assists: null }, { ...base, id: 8, assists: 3 }]);
   assert.deepEqual([a.assists, a.involvement, b.involvement], [null, null, 18]);
   assert.deepEqual(playerRows([{ ...base, assists: null }]), [a]);
 });

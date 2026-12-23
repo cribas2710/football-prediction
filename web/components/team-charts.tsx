@@ -18,7 +18,7 @@ const points = (rows: TeamStats[], x: (r: TeamStats) => number, y: (r: TeamStats
 const join = (...parts: string[]) => parts.filter(Boolean).join(" • ");
 
 /** `mode` fijo en la portada; en Estadisticas se puede elegir. Eje vertical invertido: arriba, quien recibe menos. */
-export function AttackDefence({ rows, choose = false }: Props & { choose?: boolean }) {
+export function AttackDefence({ rows, choose = false, wide = choose }: Props & { choose?: boolean; wide?: boolean }) {
   const [mode, setMode] = useState<"expected" | "real">(choose ? "expected" : "real");
   const expected = mode === "expected";
   const attack = (r: TeamStats) => per90(expected ? r.xg : r.goalsFor, r.played);
@@ -28,8 +28,8 @@ export function AttackDefence({ rows, choose = false }: Props & { choose?: boole
     <Panel title={choose ? `Ataque y defensa (${expected ? "xG vs xGA" : "goles"} por partido)` : "Ataque y defensa"} note={expected ? note(["xg", "xga"]) : "Arriba a la derecha, los mejores"}
       action={choose && <Segmented label="Datos" value={mode} onChange={setMode} options={[["expected", "Esperado"], ["real", "Real"]]} />}>
       <Plot x={expected ? "xG a favor por 90'" : "Goles a favor por partido"} y={expected ? "xGA en contra por 90' (arriba, menos)" : "Goles recibidos por partido (arriba, menos)"}
-        reversed wide={choose} domain={{ x, y }} ticks={{ x: steps(x, 0.4), y: steps(y, 0.4) }} middle={{ x: mean(rows.map(attack)), y: mean(rows.map(defence)) }}
-        corners={choose ? { topLeft: "DEFENSIVO", topRight: "ÉLITE", bottomLeft: "BAJO RENDIMIENTO", bottomRight: "ATACANTE" } : {}}
+        reversed wide={wide} domain={{ x, y }} ticks={{ x: steps(x, 0.4), y: steps(y, 0.4) }} middle={{ x: mean(rows.map(attack)), y: mean(rows.map(defence)) }}
+        corners={wide ? { topLeft: "DEFENSIVO", topRight: "ÉLITE", bottomLeft: "BAJO RENDIMIENTO", bottomRight: "ATACANTE" } : {}}
         points={points(rows, attack, defence, (r) => expected ? `${decimal(attack(r), 2)} xG • ${decimal(defence(r), 2)} xGA` : `${decimal(attack(r), 2)} a favor • ${decimal(defence(r), 2)} en contra`)} />
     </Panel>
   );

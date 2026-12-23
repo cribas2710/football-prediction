@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calibration, freeLabels, hitRate, leagueTable, meetings, streak, trends } from "./stats.ts";
+import { calibration, clearest, freeLabels, hitRate, leagueTable, meetings, runs, streak, trends } from "./stats.ts";
 import { markets, topScores, simulate } from "./markets.ts";
 import type { Match } from "./types.ts";
 
@@ -102,4 +102,21 @@ test("una etiqueta que taparia otra camiseta tampoco se pinta", () => {
   const points = [{ x: 0.5, y: 0.5 }, { x: 0.51, y: 0.44 }];
   assert.deepEqual(freeLabels(points, { x: [0, 1], y: [0, 1] }), [false, true]);
   assert.deepEqual(freeLabels(points, { x: [0, 1], y: [0, 1] }, { reversed: true }), [true, false]);
+});
+
+test("favoritos: solo partidos por jugar, de mas a menos claro y sin contar el empate", () => {
+  const away = { ...match(A, B, null), forecast: { ...p, p_home: 0.1, p_draw: 0.2, p_away: 0.7 } };
+  const even = { ...match(A, B, null), forecast: { ...p, p_home: 0.3, p_draw: 0.45, p_away: 0.25 } };
+  const list = clearest([match(), even, away, { ...match(A, B, null), forecast: null }]);
+  assert.deepEqual(list.map((f) => [f.match.id, f.side, f.p]), [[away.id, "away", 0.7], [even.id, "home", 0.3]]);
+  assert.equal(clearest([even, away], 1).length, 1);
+});
+
+test("rachas en curso: ganando, sin perder y sin ganar, desde dos partidos", () => {
+  const row = (id: number, form: ("W" | "D" | "L")[]) => ({ team: { id, name: `T${id}` }, form });
+  const r = runs([row(1, ["L", "W", "W", "W"]), row(2, ["D", "D", "W"]), row(3, ["W", "L", "D"]), row(4, [])]);
+  const show = (list: { row: { team: { id: number } }; length: number }[]) => list.map((x) => [x.row.team.id, x.length]);
+  assert.deepEqual(show(r.winning), [[1, 3]]);
+  assert.deepEqual(show(r.unbeaten), [[1, 3], [2, 3]]);
+  assert.deepEqual(show(r.winless), [[3, 2]]);
 });

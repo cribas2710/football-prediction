@@ -13,7 +13,7 @@ export default async function Home() {
   const total = (m: (typeof season)[number]) => points.get(m.home.id)! + points.get(m.away.id)!;
   const main = upcoming.filter((m) => m.matchday === upcoming[0]?.matchday).toSorted((a, b) => total(b) - total(a))[0];
   return (
-    <HomeBoard rows={rows.filter((r) => r.played)} players={getPlayers()} renderedAt={new Date().toISOString()}
+    <HomeBoard rows={rows.filter((r) => r.played)} players={getPlayers(season)} renderedAt={new Date().toISOString()}
       matches={season}
       hero={main && <Hero match={main} players={[topScorer(main.home.name), topScorer(main.away.name)]} />} />
   );

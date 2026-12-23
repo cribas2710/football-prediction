@@ -13,7 +13,7 @@ Actualizado: 22-dic-2026
 
 ## Para retomar
 
-**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido y fotos con licencia libre de 91 de los 100 máximos goleadores. Todo está en la rama local `rediseno-web`: **no está subido a GitHub ni publicado**, así que solo existe en esta computadora.
+**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, Jugadores en tarjetas (los 50 primeros, con foto grande y más estadísticas reales) y portada reordenada. Está en la rama `rediseno-web`. Subida a GitHub hasta el commit `7f98c4c`; lo posterior solo existe en esta computadora. **La web no está publicada.**
 
 **Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
 
