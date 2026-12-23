@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from futbol.model import Match
-from futbol.models import elo, naive, poisson, walk
+from futbol.models import elo, naive, poisson, poisson_xg, walk
 
 START = datetime(2020, 8, 1, 15, 0, tzinfo=UTC)
 
@@ -25,7 +25,7 @@ def league(season="2020-21", start=0, teams="ABCDEF"):
             for i, (h, a) in enumerate(pairs)]
 
 
-MODELS = [naive.Naive, elo.Elo, poisson.Poisson]
+MODELS = [naive.Naive, elo.Elo, poisson.Poisson, poisson_xg.PoissonXg]
 
 
 @pytest.mark.parametrize("model", MODELS)
@@ -209,6 +209,21 @@ def test_poisson_da_mas_peso_a_lo_reciente():
         return model.predict("A", "B").goals[0]
 
     assert trained(100) > trained(10000)
+
+
+def test_poisson_xg_mezcla_goles_y_xg_escalado():
+    params = poisson_xg.XgParams(goals_weight=0.5, prior_goals=8, prior_xg=10)
+    model = poisson_xg.PoissonXg(params)
+    model.start_season({"PL": {"A", "B"}})
+    model.observe(replace(match("A", "B", 0, (2, 0)), home_xg=1.0, away_xg=0.5))
+    assert [row[4] for row in model.rows] == pytest.approx([0.5 * 2 + 0.5 * 0.8, 0.5 * 0.4])
+    assert (model.goals, model.xg) == (10, 11.5)  # cuenta para el siguiente partido
+
+
+def test_poisson_xg_sin_xg_es_el_poisson_de_siempre():
+    same = poisson_xg.PoissonXg(poisson_xg.XgParams(half_life=poisson.Params().half_life))
+    first = walk.walk_forward(poisson.Poisson(), league())
+    assert [p.outcome for p in walk.walk_forward(same, league())] == [p.outcome for p in first]
 
 
 def test_la_hora_de_prediccion_se_puede_elegir():

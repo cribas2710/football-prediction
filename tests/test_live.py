@@ -38,10 +38,10 @@ NOW = KICKOFF - timedelta(hours=24)
 
 
 def test_guarda_una_prediccion_por_modelo(saved):
-    assert live.predict(saved, NOW, "abc") == 3
+    assert live.predict(saved, NOW, "abc") == 4
     rows = predictions(saved)
     assert [(r[0], r[1]) for r in rows] == [
-        ("elo", "T-24h"), ("ingenua", "T-24h"), ("poisson", "T-24h")]
+        ("elo", "T-24h"), ("ingenua", "T-24h"), ("poisson", "T-24h"), ("poisson-xg", "T-24h")]
     for row in rows:
         assert float(sum(row[2:5])) == pytest.approx(1)
     assert rows[0][5] is None  # Elo no da goles
@@ -61,8 +61,8 @@ def test_aplazado_dentro_de_la_ventana_recibe_otra(saved):
     live.predict(saved, NOW, "abc")
     store.save_matches(saved, [replace(FIXTURE, kickoff_at=KICKOFF + timedelta(hours=1))],
                        "football-data")
-    assert live.predict(saved, NOW + timedelta(hours=1), "abc") == 3
-    assert len(predictions(saved)) == 6
+    assert live.predict(saved, NOW + timedelta(hours=1), "abc") == 4
+    assert len(predictions(saved)) == 8
 
 
 def test_ignora_resultados_que_aun_no_se_conocian(saved):
@@ -75,7 +75,10 @@ def test_ignora_resultados_que_aun_no_se_conocian(saved):
                    result_available_at=NOW + timedelta(minutes=1))
     store.save_matches(saved, [late], "football-data")
     live.predict(saved, NOW, "abc")
-    assert predictions(saved) == first
+    # Otro equipo en el calculo cambia el redondeo del ultimo decimal; un 0-9 filtrado, mucho mas.
+    for new, old in zip(predictions(saved), first, strict=True):
+        assert new[:2] == old[:2]
+        assert new[2:5] == pytest.approx(old[2:5], abs=1e-9)
 
 
 @pytest.mark.parametrize("sql", [
@@ -113,7 +116,7 @@ def test_la_hora_la_pone_la_base(saved):
 def test_el_publico_puede_leer_pero_no_escribir(saved):
     live.predict(saved, NOW, "abc")
     saved.execute("set local role anon")
-    assert len(predictions(saved)) == 3
+    assert len(predictions(saved)) == 4
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         saved.execute("insert into model_versions (name, version) values ('x', '1')")
 

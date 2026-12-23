@@ -19,3 +19,6 @@ class Match:
     home_goals_ht: int | None = None
     away_goals_ht: int | None = None
     result_available_at: datetime | None = None
+    # Solo al leer la historia para los modelos; las fuentes de resultados no lo dan.
+    home_xg: float | None = None
+    away_xg: float | None = None

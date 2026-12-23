@@ -117,3 +117,20 @@ No necesita claves: descarga una versión fija de openfootball. Dos ejecuciones 
 5. **¿Qué no puede hacer Elo?** No da marcadores, así que no sirve para Over/Under ni BTTS. Para eso está Poisson.
 6. **¿Por qué no dices que Poisson es mejor que Elo?** Porque el intervalo de la diferencia incluye el 0. Con estos datos, la ventaja puede ser azar.
 7. **¿Qué supone Poisson que no es cierto del todo?** Que los goles de ambos equipos son independientes. Dixon-Coles, en la fase 5B, corrige los marcadores bajos.
+
+## Modelo en prueba: Poisson con xG (22-dic-2026)
+
+Aprende de una mezcla de goles (30%) y xG (70%), y olvida más rápido: un partido pierde la mitad de su peso cada 180 días. El xG se ajusta a la escala de los goles solo con partidos anteriores.
+
+Se probaron 8 combinaciones. La elegida es la mejor de 2021-22 y 2022-23; estos son los resultados en 2023-24 y 2024-25 (760 partidos, menos es mejor):
+
+| Mercado | Poisson | Con xG | Diferencia (95%) |
+|---|---|---|---|
+| 1X2 | 0.9578 | 0.9538 | -0.0039 (-0.0111 a 0.0032) |
+| Over 2.5 | 0.6756 | 0.6694 | -0.0062 (-0.0144 a 0.0016) |
+| BTTS | 0.6849 | 0.6806 | -0.0043 (-0.0088 a 0.0002) |
+
+- **Aún no está demostrado:** mejora en los tres mercados, pero los tres intervalos incluyen el 0.
+- Esas temporadas ya se habían usado para evaluar los modelos anteriores, así que no son una prueba nueva. La prueba nueva es el registro en vivo.
+- 2025-26 no se usó para elegir ni para medir. En vivo sí entra como historia, igual que en los demás modelos.
+- Si falta el xG de un partido, el modelo aprende solo de sus goles.
