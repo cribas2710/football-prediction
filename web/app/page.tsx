@@ -1,13 +1,13 @@
 import { Hero } from "@/components/hero";
 import { HomeBoard } from "@/components/home";
 import { advancedTable } from "@/lib/advanced";
-import { getSeason, getTeamMetrics } from "@/lib/data";
+import { getSeason, getTeamMetrics, getTeamRatings } from "@/lib/data";
 import { getPlayers, TOP_SCORERS } from "@/lib/player-data";
 
 export default async function Home() {
   const season = await getSeason();
-  const [metrics, { players }] = await Promise.all([getTeamMetrics(season[0].season.label), getPlayers(season)]);
-  const rows = advancedTable(season, metrics);
+  const [metrics, ratings, { players }] = await Promise.all([getTeamMetrics(season[0].season.label), getTeamRatings(), getPlayers(season)]);
+  const rows = advancedTable(season, metrics, ratings);
   // Ya vienen ordenados por goles.
   const topScorer = (team: string) => players.find((p) => p.team === team && p.goals > 0);
   const upcoming = season.filter((m) => m.status === "scheduled" && m.forecast);

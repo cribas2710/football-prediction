@@ -1,10 +1,12 @@
 import { round } from "./random.ts";
 import { isFinished, leagueTable, type Row } from "./stats.ts";
-import type { Match, TeamMetrics } from "./types.ts";
+import type { Match, TeamMetrics, TeamRating } from "./types.ts";
 
 export type TeamStats = Omit<Row, "expected"> & {
   /** Posicion en la tabla real. */
   rank: number;
+  /** Fuerza de hoy: no sirve para analizar un partido ya jugado. */
+  elo: number;
   /** Partidos con metricas avanzadas: llegan al dia siguiente. Sin ninguno, todas valen NaN y se ven como "–". */
   measured: number;
   /** Goles a favor en esos mismos partidos, para compararlos con el xG. */
@@ -21,7 +23,8 @@ const ZERO = {
   passes: 0, actions: 0, progressive: 0, counter: 0, setPieces: 0,
 };
 
-export function advancedTable(matches: Match[], metrics: TeamMetrics[]): TeamStats[] {
+export function advancedTable(matches: Match[], metrics: TeamMetrics[], ratings: TeamRating[] = []): TeamStats[] {
+  const elo = new Map(ratings.map((r) => [r.team_id, Math.round(r.elo)]));
   const byMatch = Map.groupBy(metrics, (m) => m.match_id);
   const sums = new Map<number, typeof ZERO>();
   for (const m of matches.filter(isFinished)) {
@@ -53,7 +56,7 @@ export function advancedTable(matches: Match[], metrics: TeamMetrics[]): TeamSta
     // Se redondea antes de restar: asi las diferencias cuadran con lo que se ve.
     const [xg, xga, psxg, xpts] = [total(s.xg), total(s.xga), total(s.psxg), round(expected)];
     return {
-      ...row, rank: i + 1, measured: s.measured, measuredGoals: s.goals, xg, xga, psxg, xpts,
+      ...row, rank: i + 1, elo: elo.get(row.team.id) ?? NaN, measured: s.measured, measuredGoals: s.goals, xg, xga, psxg, xpts,
       xgd: round(xg - xga), gDiff: round(s.goals - xg), ptsDiff: round(row.points - xpts), prevented: round(psxg - s.conceded),
       possession: mean(s.possession), fieldTilt: mean(s.tilt), progressive: mean(s.progressive),
       // Suma de la temporada: un partido extremo no la distorsiona como a la media.

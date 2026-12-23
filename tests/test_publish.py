@@ -41,3 +41,21 @@ def test_publicar_dos_veces_sustituye(saved):
         publish.publish(saved, KICKOFF - timedelta(days=5), "2026-27")
     assert len(rows(saved)) == 3
     assert saved.execute("select count(*) from match_predictions").fetchone() == (0,)
+
+
+def elo(conn):
+    return dict(conn.execute(
+        "select t.name, elo from team_ratings r join teams t on t.id = r.team_id"))
+
+
+def test_el_elo_ordena_por_resultados_y_se_sustituye(saved):
+    for _ in range(2):
+        publish.publish(saved, KICKOFF - timedelta(days=5), "2026-27")
+    ratings = elo(saved)
+    assert ratings.keys() == {"Arsenal", "Chelsea", "Everton"}
+    assert ratings["Arsenal"] > 1500 > ratings["Everton"]
+
+
+def test_el_elo_existe_antes_del_primer_resultado(saved):
+    publish.publish(saved, KICKOFF - timedelta(days=60), "2026-27")
+    assert set(elo(saved).values()) == {1500}

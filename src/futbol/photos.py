@@ -39,6 +39,27 @@ PAGES = {
     "Alex Scott": "Alex Scott (footballer, born 2003)",
 }
 
+# Fotos de Commons elegidas a mano: mas nitidas, de frente o recientes que la de Wikipedia.
+FILES = {
+    "Erling Haaland": "Erling Haaland Morocco v Norway 7 June 2026-51 (cropped).jpg",
+    "Harvey Barnes": "William Osula and Harvey Barnes 07112026 (1).jpg",
+    "Evanilson": "Evanilson 27122025 (1).jpg",
+    "Kevin Schade": "Mikkel Damsgaard, Kevin Schade and Granit Xhaka 05092026 (1).jpg",
+    "Charalampos Kostoulas": "Charalampos Kostoulas 24012026 (4).jpg",
+    "Kiernan Dewsbury Hall": "Kiernan Dewsbury-Hall 20042025 (1).jpg",
+    "Rodrigo Muniz": "Rodrigo Muniz 17102026 (1).jpg",
+    "James Maddison": "Rangers v Tottenham Hotspur (James Maddison).jpg",
+    "Jack Hinshelwood": "Jack Hinshelwood 24012026 (1).jpg",
+    "Wilson Isidor": "Brentford v Sunderland 05092026 (19).jpg",
+    "Justin Kluivert": "Justin Kluivert and David Brooks 09052026 (1).jpg",
+    "Dango Ouattara": "Dango Ouattara 05092026 (1).jpg",
+    "Keane Lewis-Potter": "Keane Lewis-Potter 05092026 (2).jpg",
+    "Bryan Mbeumo": "Bryan Mbeumo 00-02-31.18.png",
+    "Dominik Szoboszlai": "Dominik Szoboszlai 00-02-24.28.png",
+}
+# Las elegidas pueden incluir a mas gente: se piden mas grandes para recortar la cara.
+WIDTH, CHOSEN_WIDTH = 500, 1280
+
 # Fotos que no se usan: en esta aparece un menor.
 SKIP = {"Tatsuhiro Sakamoto"}
 
@@ -103,10 +124,17 @@ def update(client: httpx.Client) -> tuple[int, list[str]]:
         second = _query(client, "en.wikipedia.org", [f"{t} (footballer)" for t in vague], **wiki)
         pages |= {t: second[f"{t} (footballer)"] for t in vague}
     files = {i: f"File:{pages[t]['pageimage']}" for i, t in titles.items() if is_player(pages[t])}
-    details = _query(
-        client, "commons.wikimedia.org", list(dict.fromkeys(files.values())),
-        prop="imageinfo", iiprop="url|extmetadata", iiurlwidth=500,
-    )  # fmt: skip
+    chosen = {s["id"]: f"File:{FILES[s['name']]}" for s in scorers if s["name"] in FILES}
+    files |= chosen
+    details = {}
+    for names, width in (
+        ([f for i, f in files.items() if i not in chosen], WIDTH),
+        (list(chosen.values()), CHOSEN_WIDTH),
+    ):
+        details |= _query(
+            client, "commons.wikimedia.org", list(dict.fromkeys(names)),
+            prop="imageinfo", iiprop="url|extmetadata", iiurlwidth=width,
+        )  # fmt: skip
     FOLDER.mkdir(parents=True, exist_ok=True)
     result, missing = {}, []
     for s in scorers:
@@ -126,7 +154,7 @@ def update(client: httpx.Client) -> tuple[int, list[str]]:
         extra = {"focus": old[key]["focus"]} if same and "focus" in old[key] else {}
         result[key] = {
             "name": s["name"],
-            "page": pages[titles[s["id"]]]["title"],
+            "page": pages[titles[s["id"]]].get("title", s["name"]),
             **rights,
             "ratio": round(info["thumbwidth"] / info["thumbheight"], 4),
             **extra,

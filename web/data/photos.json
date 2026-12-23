@@ -2,15 +2,15 @@
  "38101": {
   "name": "Erling Haaland",
   "page": "Erling Haaland",
-  "author": "Jahrenvisuals",
-  "license": "CC BY 4.0",
-  "license_url": "https://creativecommons.org/licenses/by/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Erling_Braut_Haaland_Norway.jpg",
-  "ratio": 0.8,
+  "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Erling_Haaland_Morocco_v_Norway_7_June_2026-51_(cropped).jpg",
+  "ratio": 0.7155,
   "focus": [
-   0.568,
-   0.219,
-   0.284
+   0.47,
+   0.29,
+   0.48
   ]
  },
  "7839": {
@@ -47,12 +47,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Harvey_Barnes_and_Rodrigo_Muniz_24052026_(1).jpg",
-  "ratio": 0.7812,
+  "source": "https://commons.wikimedia.org/wiki/File:William_Osula_and_Harvey_Barnes_07112026_(1).jpg",
+  "ratio": 1.3333,
   "focus": [
-   0.443,
-   0.158,
-   0.277
+   0.777,
+   0.325,
+   0.32
   ]
  },
  "6486": {
@@ -159,12 +159,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Evanilson_29122024_(1).jpg",
-  "ratio": 0.7278,
+  "source": "https://commons.wikimedia.org/wiki/File:Evanilson_27122025_(1).jpg",
+  "ratio": 0.7819,
   "focus": [
-   0.572,
-   0.283,
-   0.24
+   0.56,
+   0.23,
+   0.28
   ]
  },
  "7427": {
@@ -187,12 +187,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Keane_Lewis-Potter_02082025_(2)_(cropped).jpg",
-  "ratio": 0.6667,
+  "source": "https://commons.wikimedia.org/wiki/File:Keane_Lewis-Potter_05092026_(2).jpg",
+  "ratio": 0.6084,
   "focus": [
-   0.534,
-   0.34,
-   0.56
+   0.57,
+   0.29,
+   0.48
   ]
  },
  "103125": {
@@ -221,6 +221,20 @@
    0.48,
    0.295,
    0.38
+  ]
+ },
+ "8626": {
+  "name": "Bryan Mbeumo",
+  "page": "Bryan Mbeumo (footballer)",
+  "author": "AFC Bournemouth",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bryan_Mbeumo_00-02-31.18.png",
+  "ratio": 0.8,
+  "focus": [
+   0.55,
+   0.35,
+   0.5
   ]
  },
  "151095": {
@@ -254,15 +268,15 @@
  "140194": {
   "name": "Kiernan Dewsbury Hall",
   "page": "Kiernan Dewsbury-Hall",
-  "author": "The White House",
-  "license": "Public domain",
-  "license_url": null,
-  "source": "https://commons.wikimedia.org/wiki/File:Kiernan_Dewsbury-Hall_FIFA_Club_World_Cup_final_extraction.jpg",
-  "ratio": 0.7452,
+  "author": "Timmy96",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Kiernan_Dewsbury-Hall_20042025_(1).jpg",
+  "ratio": 0.7119,
   "focus": [
-   0.497,
-   0.393,
-   0.611
+   0.635,
+   0.27,
+   0.28
   ]
  },
  "144892": {
@@ -299,12 +313,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Kevin_Schade_02082025_(1).jpg",
-  "ratio": 0.5453,
+  "source": "https://commons.wikimedia.org/wiki/File:Mikkel_Damsgaard,_Kevin_Schade_and_Granit_Xhaka_05092026_(1).jpg",
+  "ratio": 1.3333,
   "focus": [
-   0.433,
-   0.295,
-   0.52
+   0.335,
+   0.15,
+   0.25
   ]
  },
  "213072": {
@@ -327,12 +341,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Charalampos_Kostoulas_24012026_(2).jpg",
-  "ratio": 0.646,
+  "source": "https://commons.wikimedia.org/wiki/File:Charalampos_Kostoulas_24012026_(4).jpg",
+  "ratio": 1.2427,
   "focus": [
-   0.613,
-   0.169,
-   0.22
+   0.325,
+   0.2,
+   0.33
   ]
  },
  "16058": {
@@ -366,15 +380,29 @@
  "3992": {
   "name": "James Maddison",
   "page": "James Maddison",
-  "author": "KrispyKrumpets",
-  "license": "CC BY 4.0",
-  "license_url": "https://creativecommons.org/licenses/by/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:James_Maddison_pre-match_training_(cropped).jpg",
-  "ratio": 0.6631,
+  "author": "Jim Easton",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Rangers_v_Tottenham_Hotspur_(James_Maddison).jpg",
+  "ratio": 0.5761,
   "focus": [
-   0.543,
-   0.16,
-   0.26
+   0.555,
+   0.097,
+   0.145
+  ]
+ },
+ "138036": {
+  "name": "Rodrigo Muniz",
+  "page": "Rodrigo Muniz (footballer)",
+  "author": "Timmy96",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Rodrigo_Muniz_17102026_(1).jpg",
+  "ratio": 0.6312,
+  "focus": [
+   0.56,
+   0.17,
+   0.3
   ]
  },
  "150599": {
@@ -439,12 +467,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Jack_Hinshelwood_24012026_(2).jpg",
-  "ratio": 0.7752,
+  "source": "https://commons.wikimedia.org/wiki/File:Jack_Hinshelwood_24012026_(1).jpg",
+  "ratio": 0.8025,
   "focus": [
-   0.563,
-   0.27,
-   0.297
+   0.545,
+   0.215,
+   0.31
   ]
  },
  "7459": {
@@ -464,15 +492,15 @@
  "16347": {
   "name": "Dominik Szoboszlai",
   "page": "Dominik Szoboszlai",
-  "author": "Timmy96",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Dominik_Szoboszlai_04012026_(1).jpg",
-  "ratio": 0.7825,
+  "author": "AFC Bournemouth",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dominik_Szoboszlai_00-02-24.28.png",
+  "ratio": 0.8,
   "focus": [
-   0.546,
-   0.259,
-   0.299
+   0.48,
+   0.35,
+   0.6
   ]
  },
  "4091": {
@@ -506,15 +534,15 @@
  "83599": {
   "name": "Wilson Isidor",
   "page": "Wilson Isidor",
-  "author": "Антон Зайцев",
-  "license": "CC BY-SA 3.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Wilson_Isidor_2022.jpg",
-  "ratio": 0.547,
+  "author": "Timmy96",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Brentford_v_Sunderland_05092026_(19).jpg",
+  "ratio": 1.4815,
   "focus": [
-   0.453,
-   0.077,
-   0.128
+   0.45,
+   0.275,
+   0.19
   ]
  },
  "2074": {
@@ -579,12 +607,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Justin_Kluivert_09052026_(1).jpg",
-  "ratio": 0.7825,
+  "source": "https://commons.wikimedia.org/wiki/File:Justin_Kluivert_and_David_Brooks_09052026_(1).jpg",
+  "ratio": 1.3333,
   "focus": [
-   0.404,
-   0.168,
-   0.299
+   0.315,
+   0.275,
+   0.25
   ]
  },
  "1684": {
@@ -691,12 +719,12 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Dango_Ouattara_29112025_(1).jpg",
-  "ratio": 0.7289,
+  "source": "https://commons.wikimedia.org/wiki/File:Dango_Ouattara_05092026_(1).jpg",
+  "ratio": 1.3209,
   "focus": [
-   0.675,
-   0.315,
-   0.24
+   0.36,
+   0.35,
+   0.6
   ]
  },
  "19334": {

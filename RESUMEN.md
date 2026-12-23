@@ -167,7 +167,8 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
 - [ ] Fase 2: comparar `poisson-xg` con `poisson` cuando haya suficientes partidos en vivo.
 - [x] Comprobar PitchAPI y sustituir las métricas simuladas de equipo por las reales.
-- [ ] Poner `PITCHAPI_API_KEY` en los secretos de GitHub: sin ella falla `futbol metrics` en la tarea diaria.
+- [x] Poner `PITCHAPI_API_KEY` en los secretos de GitHub.
+- [x] Mostrar nuestro Elo y mejorar las fotos de los 50 primeros. Sin foto libre: Alysson, Thierno Barry, Diego Gómez y Johan Manzambi.
 - [ ] Mapa de tiros, alineaciones y tiros de jugador reales (PitchAPI).
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.

@@ -1,3 +1,7 @@
+import json
+
+import httpx
+
 from futbol import photos
 
 INFO = {
@@ -44,3 +48,35 @@ def test_solo_futbolistas():
     assert photos.is_player(page)
     assert not photos.is_player(page | {"description": "Topics referred to by the same term"})
     assert not photos.is_player({"title": "X", "description": "English footballer"})
+
+
+def test_la_foto_elegida_a_mano_gana_a_la_de_wikipedia(monkeypatch, tmp_path):
+    scorers = tmp_path / "players.json"
+    scorers.write_text(
+        json.dumps({"scorers": [{"id": 1, "name": "Ana"}, {"id": 2, "name": "Eva"}]})
+    )
+    monkeypatch.setattr(photos.players, "FILE", scorers)
+    monkeypatch.setattr(photos, "FILE", tmp_path / "photos.json")
+    monkeypatch.setattr(photos, "FOLDER", tmp_path / "players")
+    monkeypatch.setattr(photos, "FILES", {"Ana": "Elegida.jpg"})
+    monkeypatch.setattr(photos, "PAUSE", 0)
+
+    def answer(request):
+        if request.url.host == "upload.wikimedia.org":
+            return httpx.Response(200, content=b"foto")
+        titles = request.url.params["titles"].split("|")
+        if request.url.host == "en.wikipedia.org":
+            pages = [{"title": t, "pageimage": f"{t}.jpg", "description": "footballer"}
+                     for t in titles]  # fmt: skip
+        else:
+            width = int(request.url.params["iiurlwidth"])
+            pages = [{"title": t, "imageinfo": [INFO | {
+                "descriptionurl": t, "thumbwidth": width, "thumbheight": 1000}]}
+                for t in titles]  # fmt: skip
+        return httpx.Response(200, json={"query": {"pages": pages}})
+
+    with httpx.Client(transport=httpx.MockTransport(answer)) as client:
+        assert photos.update(client) == (2, [])
+    saved = json.loads((tmp_path / "photos.json").read_text(encoding="utf-8"))
+    assert [(p["source"], p["ratio"]) for p in saved.values()] == [
+        ("File:Elegida.jpg", 1.28), ("File:Eva.jpg", 0.5)]  # fmt: skip

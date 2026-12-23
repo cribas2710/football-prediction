@@ -1,6 +1,6 @@
 import "server-only";
 import type { PlayerStats } from "./players.ts";
-import type { Match, Matrix, Probabilities, Team, TeamMetrics } from "./types.ts";
+import type { Match, Matrix, Probabilities, Team, TeamMetrics, TeamRating } from "./types.ts";
 
 const COLUMNS =
   "id,matchday,kickoff_at,kickoff_precision,status,home_goals,away_goals," +
@@ -31,6 +31,9 @@ export const getTeamMetrics = (season: string) => read<TeamMetrics[]>(
   "team_match_metrics?select=match_id,team_id,xg,xg_set_piece,xg_on_target,possession,field_tilt,opponent_passes,defensive_actions," +
     `progressive_passes,direct_attacks,match:matches!inner(season:seasons!inner(label))&match.season.label=eq.${season}&order=match_id,team_id`,
 );
+
+/** Elo actual. Lo recalcula `futbol publish`. */
+export const getTeamRatings = () => read<TeamRating[]>("team_ratings?select=team_id,elo");
 
 /** Totales de la temporada por jugador (FPL-Core-Insights). Los guarda `futbol stats`. */
 export const getPlayerStats = (season: string) => read<PlayerStats[]>(

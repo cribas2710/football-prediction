@@ -39,6 +39,7 @@ const columnsFor = (each: boolean): Record<string, TableColumn<Ranked>> => {
     pts: { key: "pts", label: "Pts", name: "Puntos", help: "Victoria 3, empate 1, derrota 0.", value: (r) => r.points, cell: (r) => <span className={strong}>{r.points}</span> },
     xpts: { key: "xpts", label: "xPts", name: "Puntos esperados", help: tell("Puntos que daban las probabilidades de nuestro modelo antes de cada partido.", "xpts"), value: (r) => r.xpts, cell: (r) => <span className={strong}>{decimal(r.xpts)}</span> },
     dif: { key: "dif", label: "Dif.", name: "Diferencia de puntos", help: "Pts − xPts. Positivo: suma más de lo esperado.", value: (r) => r.ptsDiff, cell: (r) => <Delta value={r.ptsDiff} />, className: "pr-3" },
+    elo: { key: "elo", label: "Elo", name: "Fuerza del equipo", help: "Nuestra puntuación con todos sus resultados de Premier y Championship. Sube al ganar, más si el rival es fuerte.", value: (r) => r.elo, cell: (r) => decimal(r.elo, 0) },
     possession: { key: "possession", label: "Posesión %", name: "Posesión media", help: tell("Parte del tiempo con el balón.", "possession"), value: (r) => r.possession, cell: (r) => `${decimal(r.possession)}%` },
     ppda: { key: "ppda", label: "PPDA", name: "Pases por acción defensiva", help: tell("Pases del rival por cada acción defensiva, lejos de la portería propia. Menos es más presión.", "ppda"), lowerIsBetter: true, value: (r) => r.ppda, cell: (r) => decimal(r.ppda) },
   };
@@ -77,14 +78,14 @@ export function Standings({ rows, league }: { rows: TeamStats[]; league: string 
 
 export function AdvancedTable({ rows, league, each }: { rows: TeamStats[]; league: string; each: boolean }) {
   const c = columnsFor(each);
-  const columns = [c.pos, c.pj, { ...c.gf, label: "G" }, c.xg, c.gxg, c.gc, c.xga, c.xgd, c.pts, c.xpts, c.dif, c.possession, c.ppda];
+  const columns = [c.pos, c.pj, { ...c.gf, label: "G" }, c.xg, c.gxg, c.gc, c.xga, c.xgd, c.pts, c.xpts, { ...c.dif, className: undefined }, c.elo, c.possession, c.ppda];
   const { sorted, sort, setSort, toggle } = useTable(rows, columns);
   const simulated = note(["xg", "xga", "possession", "ppda"]);
   return (
     <Panel title={`Tabla de métricas avanzadas y esperadas — ${league}`} note={simulated && "xG, xGA, posesión y PPDA: datos simulados"} action={toggle}>
       <DataTable rows={sorted} columns={columns} lead={[TEAM]} defaultKey="pos" sort={sort} onSort={setSort} rowKey={(r) => r.team.id}
         tail={[{ label: "Últimos 5", className: "pr-4 pl-4", cell: (r) => <Form results={r.form} small /> }]}
-        caption={`Métricas avanzadas de ${league}`} minWidth={1080} />
+        caption={`Métricas avanzadas de ${league}`} minWidth={1140} />
     </Panel>
   );
 }
