@@ -148,10 +148,11 @@ def cmd_team_stats(conn, client, now, run) -> None:
 def cmd_metrics(conn, client, now, run) -> None:
     result = pitchapi.load(conn, client, secret("PITCHAPI_API_KEY"), current_season(now), now)
     run.rows = result.loaded
-    print(f"Metricas de {result.loaded} partidos nuevos o recientes")
+    print(f"Datos de {result.loaded} partidos nuevos o recientes")
     print(f"Sin datos o que no cuadran: {', '.join(result.skipped) or 'ninguno'}")
+    print(f"Jugadores sin identificar: {', '.join(result.unknown) or 'ninguno'}")
     if result.late:
-        raise SystemExit(f"Faltan las metricas de {result.late} partidos de hace mas de dos dias")
+        raise SystemExit(f"Faltan los datos de {result.late} partidos de hace mas de dos dias")
 
 
 def cmd_profiles(conn, client, now, run) -> None:
@@ -179,7 +180,7 @@ COMMANDS = {
     "photos": (cmd_photos, "descarga fotos con licencia libre de los goleadores"),
     "stats": (cmd_stats, "actualiza las estadisticas avanzadas de jugador"),
     "team-stats": (cmd_team_stats, "guarda en privado el xG por equipo para el modelo en prueba"),
-    "metrics": (cmd_metrics, "actualiza las metricas avanzadas de equipo (PitchAPI)"),
+    "metrics": (cmd_metrics, "actualiza metricas de equipo, tiros y alineaciones (PitchAPI)"),
     "profiles": (cmd_profiles, "actualiza edad, altura y pais de los goleadores (Wikidata)"),
     "odds": (cmd_odds, "captura las cuotas de los partidos en ventana"),
     "odds-now": (cmd_odds_now, "captura las cuotas de la proxima jornada (unos 12 creditos)"),

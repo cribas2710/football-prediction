@@ -47,7 +47,7 @@ export const shareOf = (m: Matrix, when: (h: number, a: number) => boolean) => {
 function play(xi: readonly [Lineup, Lineup], matrix: Matrix, lambdas: Score, ball: number, single: boolean): Run {
   const random = Math.random;
   const counts = simulate(matrix, TIMES);
-  // Rapida: el marcador mas frecuente. Minuto a minuto: un partido cualquiera de los simulados.
+  // Rapida: el marcador mas frecuente, solo como ejemplo de partido. Minuto a minuto: un partido cualquiera de los simulados.
   const { home, away } = topScores(single ? simulate(counts, 1) : counts, 1)[0];
   const score = { home, away };
   const events = matchEvents(xi, score, random);
@@ -101,20 +101,23 @@ export function Simulator({ match, matrix: base, xi, forms, ball, venue, records
   const minute = progress * 90;
   const seen = run ? run.events.filter((e) => phase === "done" || e.minute <= minute) : [];
   const goals = (side: Side) => seen.filter((e) => e.type === "goal" && e.side === side).length;
-  const scoreText = `${goals("home")} — ${goals("away")}`;
   const done = phase === "done" && run;
-  const badge = done && <span className="rounded-lg border border-mint/40 bg-mint/10 px-3 py-1 text-xs font-semibold whitespace-nowrap text-mint">90:00 • FINAL SIMULADO</span>;
+  // En la rapida se ensenan las medias: el marcador mas frecuente se queda corto de goles y parece un pronostico.
+  const average = phase !== "ready" && run && !run.single;
+  const scoreText = average ? `${decimal(run.lambdas.home)} — ${decimal(run.lambdas.away)}` : `${goals("home")} — ${goals("away")}`;
+  const outcomes = run && ([["home", `Gana ${codes.home}`, shareOf(run.counts, (h, a) => h > a)], ["draw", "Empate", shareOf(run.counts, (h, a) => h === a)], ["away", `Gana ${codes.away}`, shareOf(run.counts, (h, a) => h < a)]] as const);
+  const badge = done && <span className="rounded-lg border border-mint/40 bg-mint/10 px-3 py-1 text-xs font-semibold whitespace-nowrap text-mint">{run.single ? "90:00 • FINAL SIMULADO" : `${count(TIMES)} PARTIDOS SIMULADOS`}</span>;
 
   const report = () => {
     if (!run) return;
     const line = (e: MatchEvent) => `  ${e.minute}' ${{ goal: "Gol", card: "Amarilla", chance: "Ocasión" }[e.type]}: ${e.player.name} (${e.side === "home" ? home : away})`;
     const text = [
-      `Proyecto FP: simulación de ${home} - ${away}`, `Marcador simulado: ${run.score.home}-${run.score.away} (${decimal(run.share * 100)}% de ${count(TIMES)})`, "",
+      `Proyecto FP: simulación de ${home} - ${away}`, `Goles esperados (media): ${decimal(run.lambdas.home, 2)} - ${decimal(run.lambdas.away, 2)}`, `${run.single ? "Partido al azar" : "Marcador más frecuente"}: ${run.score.home}-${run.score.away} (${decimal(run.share * 100)}% de ${count(TIMES)})`, "",
       `Gana ${home}: ${percent(shareOf(run.counts, (h, a) => h > a))}`, `Empate: ${percent(shareOf(run.counts, (h, a) => h === a))}`, `Gana ${away}: ${percent(shareOf(run.counts, (h, a) => h < a))}`,
       `Más de 2.5 goles: ${percent(shareOf(run.counts, (h, a) => h + a > 2))}`, `Ambos marcan: ${percent(shareOf(run.counts, (h, a) => h > 0 && a > 0))}`, "",
       "Marcadores más frecuentes:", ...topScores(run.counts, 10).map((s) => `  ${s.home}-${s.away}: ${decimal((s.p / TIMES) * 100)}%`), "",
-      "Jugadas (inventadas por la simulación):", ...run.events.map(line), "",
-      "Los marcadores salen de nuestro modelo. Jugadores, minutos, tarjetas y demás estadísticas son datos simulados.",
+      `Jugadas de ejemplo para un ${run.score.home}-${run.score.away} (inventadas por la simulación):`, ...run.events.map(line), "",
+      "Los marcadores salen de nuestro modelo. Quién marca, los minutos, las tarjetas y demás estadísticas son datos simulados.",
     ].join("\r\n");
     const url = URL.createObjectURL(new Blob(["\ufeff", text], { type: "text/plain;charset=utf-8" }));
     Object.assign(document.createElement("a"), { href: url, download: `simulacion-${codes.home}-${codes.away}.txt`.toLowerCase() }).click();
@@ -144,20 +147,34 @@ export function Simulator({ match, matrix: base, xi, forms, ball, venue, records
           <Link href={`/partidos/${match.id}`} className="text-home hover:underline">← Volver al partido</Link>
           <span className="flex items-center gap-2 text-soft"><LeagueLogo slug={leagueByCode(match.season.competition.code).slug} size={22} />
             {match.season.competition.name.toUpperCase()}{match.matchday && ` • JORNADA ${match.matchday}`} — SIMULADOR DE PARTIDO IA</span>
-          <span className="sm:ml-auto"><SimulatedBanner metrics={["lineups", "matchEvents"]}>Marcadores: modelo • Jugadas y notas: datos simulados</SimulatedBanner></span>
+          <span className="sm:ml-auto"><SimulatedBanner metrics={["matchEvents"]}>Marcadores: modelo • Onces: {match.status === "finished" ? "los del partido" : "los del último partido"} • Jugadas y notas: datos simulados</SimulatedBanner></span>
         </div>
 
         <MatchHead match={match} forms={forms} foot={phase === "ready" ? (
           <>{venue && `${venue} • `}<Kickoff iso={match.kickoff_at} precise={match.kickoff_precision === "time"} /> • Estado: Listo para simular</>
+        ) : done && !run.single ? (
+          <div className="grid gap-2">
+            <p className="flex flex-wrap items-center justify-center gap-2"><span>Marcadores más frecuentes:</span>
+              {topScores(run.counts, 4).map((s) => <span key={`${s.home}-${s.away}`} className="rounded-md bg-raised px-2 py-1 whitespace-nowrap"><b className="font-semibold text-text">{s.home}-{s.away}</b> {decimal((s.p / TIMES) * 100)}%</span>)}
+              <a href="#marcadores" className="text-home hover:underline">Ver todos</a></p>
+            <p>Los goles esperados son la media de todos los partidos simulados. Cada marcador exacto, por separado, es poco probable.</p>
+          </div>
         ) : (
           <div className="grid items-center gap-x-6 gap-y-2 lg:grid-cols-[1fr_auto_1fr]">
-            <span className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 max-lg:justify-center">{eventList("home")}</span>
-            <span>{done ? `${run.single ? "Un partido al azar: sale en el" : "Marcador más frecuente:"} ${decimal(run.share * 100)}% de ${count(TIMES)} simulaciones` : `${count(Math.round(progress * TIMES))} de ${count(TIMES)} simulaciones`}</span>
-            <span className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 max-lg:justify-center lg:justify-end">{eventList("away")}</span>
+            <span className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 max-lg:justify-center">{!average && eventList("home")}</span>
+            <span>{done ? `Un partido al azar: sale en el ${decimal(run.share * 100)}% de ${count(TIMES)} simulaciones` : `${count(Math.round(progress * TIMES))} de ${count(TIMES)} simulaciones`}</span>
+            <span className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 max-lg:justify-center lg:justify-end">{!average && eventList("away")}</span>
           </div>
         )}>
-          <p className="text-5xl font-bold whitespace-nowrap max-sm:text-3xl" aria-live="polite">{scoreText}</p>
-          {done ? <p className="mt-3">{badge}</p> : <p className="mt-1.5 text-soft">{minuteText(minute)}<span className="block text-xs font-medium text-home">MINUTO {Math.floor(minute)}</span></p>}
+          <p className={`text-5xl font-bold whitespace-nowrap ${average ? "max-sm:text-2xl" : "max-sm:text-3xl"}`} aria-live="polite">{scoreText}</p>
+          {average && <p className="mt-1 text-[13px] text-soft">Goles esperados</p>}
+          {done && !run.single && outcomes && (
+            <div className="mx-auto mt-3 w-[300px] max-sm:w-[122px]">
+              <p className="mb-1.5 flex justify-between gap-2 text-[13px] text-soft max-sm:text-[11px]">{outcomes.map(([k, name, p]) => <span key={k}>{k !== "draw" && <span className="max-sm:hidden">Gana </span>}{k === "draw" ? name : codes[k]} <b className="block text-base text-text max-sm:text-sm">{percent(p)}</b></span>)}</p>
+              <ResultBar parts={[[outcomes[0][2], "bg-home"], [outcomes[1][2], "bg-draw"], [outcomes[2][2], "bg-away"]]} />
+            </div>
+          )}
+          {done ? <p className={`mt-3 ${average ? "max-sm:hidden" : ""}`}>{badge}</p> : <p className="mt-1.5 text-soft">{minuteText(minute)}<span className="block text-xs font-medium text-home">MINUTO {Math.floor(minute)}</span></p>}
         </MatchHead>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[270px_minmax(0,1fr)_270px]">
@@ -234,7 +251,7 @@ export function Simulator({ match, matrix: base, xi, forms, ball, venue, records
         </div>
 
         {done && (
-          <SimulationReport run={run} names={{ home, away }} codes={codes} records={records}>
+          <SimulationReport run={run} names={{ home, away }} records={records}>
             <button type="button" onClick={() => { start(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={quietButtonClass}><RepeatIcon size={15} />Simular otra vez</button>
             <button type="button" onClick={report} className={quietButtonClass}><DownloadIcon size={15} />Exportar Reporte IA</button>
             <Link href={`/partidos/${match.id}`} className={quietButtonClass}>← Volver al partido</Link>
@@ -267,8 +284,7 @@ function Squad({ xi, side, run, lambda }: { xi: Lineup; side: Side; run?: Run; l
                   <span className="figures w-7 text-right text-sm">{decimal(run.marks.get(playerKey(side, p))!)}</span>
                 </>
               ) : (
-                <><span className="figures text-sm">{p.rating}</span>
-                  <span className="h-1.5 w-11 overflow-hidden rounded-full bg-raised" title={`Condición física: ${p.fitness}%`}><span className="block h-full rounded-full bg-mint" style={{ width: `${p.fitness}%` }} /></span></>
+                <span className="text-xs whitespace-nowrap text-soft" title="Goles y partidos jugados esta temporada"><span className={p.totals.goals ? "font-semibold text-text" : ""}>{p.totals.goals} G</span> • {p.totals.played} PJ</span>
               )}
             </li>
           );
@@ -322,7 +338,8 @@ function Console({ run, names, codes, action, matchId, onHistory }: {
   const link = "flex items-center gap-2.5 rounded px-1 text-left text-[13px] text-soft transition-colors hover:text-text before:size-1.5 before:shrink-0 before:rounded-full before:bg-home";
   return (
     <>
-      <h2 className="text-center text-base">SIMULACIÓN COMPLETADA — 90:00</h2>
+      <div className="text-center"><h2 className="text-base">{run.single ? "SIMULACIÓN COMPLETADA — 90:00" : `PARTIDO DE EJEMPLO: ${run.score.home} - ${run.score.away}`}</h2>
+        {!run.single && <p className="mt-1 text-[13px] text-soft">Jugadas y notas simuladas para el marcador más frecuente ({decimal(run.share * 100)}%). No es un pronóstico.</p>}</div>
       <table className="w-full text-sm">
         <thead><tr className="border-t border-white/[0.06]"><th className="pt-3 pb-1 text-left font-semibold">{names[0]}</th><th><span className="sr-only">Dato</span></th><th className="pt-3 pb-1 text-right font-semibold">{names[1]}</th></tr></thead>
         <tbody>{rows.map(([name, x, y]) => <tr key={name} className="h-7.5"><td className="figures">{x}</td><th scope="row" className="text-center text-[13px] font-normal text-soft">{name}</th><td className="figures text-right">{y}</td></tr>)}</tbody>

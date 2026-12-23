@@ -1,7 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from "recharts";
-import { anySimulated, note } from "@/lib/data-source";
+import { anySimulated } from "@/lib/data-source";
 import { percent } from "@/lib/format";
 import { kitOf, shortName } from "@/lib/kits";
 import type { Contribution } from "@/lib/lineup";
@@ -75,8 +75,10 @@ export function Trends({ list }: { list: Trend[] }) {
   );
 }
 
-export function ExactScore({ matrix, home, away }: { matrix: Matrix; home: string; away: string }) {
-  const [all, setAll] = useState(false);
+export function ExactScore({ matrix, home, away, title = "Marcador exacto", note, open = false }: {
+  matrix: Matrix; home: string; away: string; title?: string; note?: ReactNode; open?: boolean;
+}) {
+  const [all, setAll] = useState(open);
   // La ultima fila y columna agrupan "o mas".
   const last = all ? 5 : 3;
   const cells = Array.from({ length: last + 1 }, () => new Array<number>(last + 1).fill(0));
@@ -86,7 +88,7 @@ export function ExactScore({ matrix, home, away }: { matrix: Matrix; home: strin
   const label = (n: number) => (n === last ? `${n}+` : n);
   const one = (p: number) => `${(p * 100).toFixed(1)}%`;
   return (
-    <Panel title="Marcador exacto" action={<More open={all} onClick={() => setAll(!all)} />}>
+    <Panel title={title} note={note} action={<More open={all} onClick={() => setAll(!all)} />}>
       <div className="grid gap-6 px-4 py-4 sm:px-5 lg:grid-cols-2">
         <table className="w-full border-separate border-spacing-1 text-center text-[13px]">
           <caption className="mb-2 text-left text-sm font-semibold">{home} (filas) y {away} (columnas)</caption>
@@ -113,20 +115,19 @@ export function ExactScore({ matrix, home, away }: { matrix: Matrix; home: strin
   );
 }
 
-export type KeyPlayer = Contribution & { side: "home" | "away"; shots: number };
+export type KeyPlayer = Contribution & { side: "home" | "away" };
 
 export function KeyPlayers({ players, home, away }: { players: KeyPlayer[]; home: string; away: string }) {
   const [who, setWho] = useState<"both" | "home" | "away">("both");
   const [all, setAll] = useState(false);
   const list = players.filter((p) => who === "both" || p.side === who).slice(0, all ? 12 : 5);
   const best = { goal: Math.max(...list.map((p) => p.goal)), assist: Math.max(...list.map((p) => p.assist)) };
-  const warning = ["Si es titular • Gol y asistencia: estimación sin validar", note(["playerShots"]) && "Tiros: datos simulados"].filter(Boolean).join(" • ");
   return (
-    <Panel id="jugadores" title="Jugadores clave" note={warning}
+    <Panel id="jugadores" title="Jugadores clave" note="Si es titular • Estimación propia con sus ocasiones de esta temporada, en prueba"
       action={<div className="flex flex-wrap gap-2.5"><Segmented label="Equipo" value={who} onChange={setWho} options={[["both", "Ambos"], ["home", home], ["away", away]]} /><More open={all} onClick={() => setAll(!all)} /></div>}>
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-left text-[13px] text-soft"><tr className="h-10 bg-white/[0.02] [&>th]:px-3 [&>th]:font-medium"><th className="w-10">#</th><th>Jugador</th><th>Club</th><th>Gol %</th><th>Asist. %</th><th>Tiros</th><th className="w-1/4">Goles esta temporada</th><th className="w-14"><span className="sr-only">Seguir</span></th></tr></thead>
+          <thead className="text-left text-[13px] text-soft"><tr className="h-10 bg-white/[0.02] [&>th]:px-3 [&>th]:font-medium"><th className="w-10">#</th><th>Jugador</th><th>Club</th><th>Gol %</th><th>Asist. %</th><th>Tira al menos 1 vez</th><th className="w-1/4">Goles esta temporada</th><th className="w-14"><span className="sr-only">Seguir</span></th></tr></thead>
           <tbody>{list.map((p, i) => (
             <tr key={p.player.id} className="h-13 border-t border-white/[0.06] transition-colors hover:bg-raised/60 [&>td]:px-3">
               <td className="text-soft">{i + 1}</td>
@@ -134,10 +135,10 @@ export function KeyPlayers({ players, home, away }: { players: KeyPlayer[]; home
               <td><span className="flex items-center gap-2 text-soft"><Kit team={p.team} size={18} />{kitOf(p.team).code}</span></td>
               <td className={p.goal === best.goal ? "font-semibold text-mint" : ""}>{percent(p.goal)}</td>
               <td className={p.assist === best.assist ? "font-semibold text-mint" : ""}>{percent(p.assist)}</td>
-              <td>1+ ({percent(p.shots)})</td>
-              <td>{p.player.played ? <span className="grid gap-1.5"><span className="text-[13px]">{p.player.goals} en {p.player.played} partidos</span>
-                <Segments count={Math.round(Math.min(1, p.player.goals / p.player.played) * 10)} total={10} color={p.side === "home" ? "bg-home" : "bg-away"} /></span> : <span className="text-[13px] text-soft">Sin dato</span>}</td>
-              <td><Star id={p.player.id} name={p.player.name} kind="players" /></td>
+              <td>{percent(p.shot)}</td>
+              <td>{p.player.totals.played ? <span className="grid gap-1.5"><span className="text-[13px]">{p.player.totals.goals} en {p.player.totals.played} partidos</span>
+                <Segments count={Math.round(Math.min(1, p.player.totals.goals / p.player.totals.played) * 10)} total={10} color={p.side === "home" ? "bg-home" : "bg-away"} /></span> : <span className="text-[13px] text-soft">Sin dato</span>}</td>
+              <td>{p.player.follow !== null && <Star id={p.player.follow} name={p.player.name} kind="players" />}</td>
             </tr>
           ))}</tbody>
         </table>

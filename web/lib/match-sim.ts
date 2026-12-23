@@ -29,7 +29,7 @@ export function matchEvents(xi: Pair, score: Score, random: Random): MatchEvent[
     }
     const booked = new Set<Starter>();
     for (let n = Math.min(4, poisson(1.7, random)); n > 0; n--) {
-      const player = pick(team.filter((p) => !booked.has(p)), (p) => (p.role === "POR" ? 0.1 : p.line === "Offence" ? 0.6 : 1.4), random);
+      const player = pick(team.filter((p) => !booked.has(p)), (p) => (p.role === "POR" ? 0.1 : p.x >= 65 ? 0.6 : 1.4), random);
       booked.add(player);
       events.push({ type: "card", side, minute: minute(), player });
     }

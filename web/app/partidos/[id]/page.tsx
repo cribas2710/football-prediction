@@ -6,16 +6,18 @@ import { GoalMarkets, ResultMarkets } from "@/components/markets";
 import { ExactScore, KeyPlayers, Meetings, Styles, Trends, type KeyPlayer, type Style } from "@/components/match-blocks";
 import { MatchHead, MatchInfo } from "@/components/match-head";
 import { MatchTabs } from "@/components/match-tabs";
+import { ShotMap } from "@/components/shot-map";
 import { buttonClass, Panel, quietButtonClass, ResultBar } from "@/components/ui";
 import { advancedTable, percentile, type TeamStats } from "@/lib/advanced";
-import { getMeetings, getSeason, getTeamMetrics } from "@/lib/data";
+import { getMeetings, getSeason, getShots, getTeamMetrics } from "@/lib/data";
 import { decimal, percent } from "@/lib/format";
 import { shortName } from "@/lib/kits";
 import { contributions } from "@/lib/lineup";
 import { markets } from "@/lib/markets";
 import { requireMatch } from "@/lib/page-match";
-import { getLineup } from "@/lib/player-data";
-import { trends } from "@/lib/stats";
+import { getLineups } from "@/lib/player-data";
+import { sideOf } from "@/lib/shots";
+import { lastOf, trends } from "@/lib/stats";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -29,6 +31,7 @@ const PROFILE: Measure[] = [
   ["Ataque", (r) => r.xg / r.measured], ["Presión", (r) => r.ppda, true], ["Posesión", (r) => r.possession],
   ["Contraataque", (r) => r.counter], ["Defensa", (r) => r.xga / r.measured, true], ["Balón parado", (r) => r.setPieces],
 ];
+const RECENT = 5;
 const RANKING: Measure[] = [
   ["Ataque posicional", (r) => r.progressive], ["Presión alta (PPDA)", (r) => r.ppda, true], ["Contraataque directo", (r) => r.counter],
   ["Dominio (Field Tilt)", (r) => r.fieldTilt], ["Solidez defensiva", (r) => r.xga / r.measured, true], ["Balón parado", (r) => r.setPieces],
@@ -49,10 +52,19 @@ export default async function Page({ params }: Props) {
   const compare = (measures: Measure[]): Style[] => h?.measured && a?.measured ? measures.map(([name, value, lower]) => ({ name, home: percentile(measured, h, value, lower), away: percentile(measured, a, value, lower) })) : [];
   const profile = compare(PROFILE);
   const strength = (side: "home" | "away") => profile.toSorted((x, y) => y[side] - x[side])[0]?.name;
-  const [xiHome, xiAway] = [getLineup(match.home.name), getLineup(match.away.name)];
+  // Jugado: sus tiros. Por jugar: los de los cinco ultimos partidos de cada equipo.
+  const finished = match.status === "finished";
+  const recent = [match.home, match.away].map((t) => new Set(finished ? [match.id] : lastOf(season, t.id, match.kickoff_at).slice(0, RECENT).map((m) => m.id)));
+  const [[xiHome, xiAway], taken] = await Promise.all([getLineups(match, season), getShots([...new Set(recent.flatMap((r) => [...r]))])]);
+  const rival = (matchId: number, team: number) => { const m = season.find((x) => x.id === matchId)!; return m.home.id === team ? m.away.id : m.home.id; };
+  const shots = taken.flatMap((s) => {
+    if (finished) return [{ ...s, side: sideOf(s, match.home.id) }];
+    const by = s.own_goal ? rival(s.match_id, s.team_id) : s.team_id;
+    return (["home", "away"] as const).filter((side, i) => by === match[side].id && recent[i].has(s.match_id)).map((side) => ({ ...s, side }));
+  });
   const players: KeyPlayer[] = f && xiHome && xiAway
     ? ([["home", contributions(xiHome, f.lambda_home)], ["away", contributions(xiAway, f.lambda_away)]] as const)
-      .flatMap(([side, all]) => all.map((p) => ({ ...p, side, shots: 1 - (1 - p.goal) ** 3.2 }))).sort((x, y) => y.goal - x.goal)
+      .flatMap(([side, all]) => all.map((p) => ({ ...p, side }))).sort((x, y) => y.goal - x.goal)
     : [];
 
   return (
@@ -78,8 +90,10 @@ export default async function Page({ params }: Props) {
               <Link href={`/partidos/${match.id}/simulador`} className={`${buttonClass} w-full`}><BoltIcon size={18} />Simular partido</Link>
             </section>
           ) : <Panel><p className="px-5 py-5 text-sm text-soft">Este partido todavía no tiene probabilidades.</p></Panel>}
-          {xiHome && xiAway && <Lineups home={xiHome} away={xiAway} duel={profile.length ? `${strength("home")} vs ${strength("away")}` : undefined} />}
+          {xiHome && xiAway && <Lineups home={xiHome} away={xiAway} played={finished} duel={profile.length ? `${strength("home")} vs ${strength("away")}` : undefined} />}
         </div>
+        {shots.length > 0 && <ShotMap shots={shots} home={match.home.name} away={match.away.name}
+          title={finished ? "Mapa de tiros" : "Desde dónde tira cada equipo"} note={finished ? undefined : `Últimos ${RECENT} partidos de cada uno`} />}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {f && <ResultMarkets groups={groups.filter((g) => !g.trial)} />}
           <Meetings matches={h2h} home={match.home} action={<Link href={`/partidos/${match.id}/comparar`} className={quietButtonClass}>Comparar equipos</Link>} />

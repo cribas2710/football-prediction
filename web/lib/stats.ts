@@ -178,3 +178,7 @@ export function freeLabels(
     return free;
   });
 }
+
+/** Partidos ya jugados por un equipo antes de `until`, del mas reciente al mas antiguo. */
+export const lastOf = (season: Match[], team: number, until: string) =>
+  season.filter((m) => isFinished(m) && m.kickoff_at < until && (m.home.id === team || m.away.id === team)).toSorted((a, b) => b.kickoff_at.localeCompare(a.kickoff_at));

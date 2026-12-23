@@ -7,7 +7,7 @@ import { getMeetings, getSeason, getTeamMetrics } from "@/lib/data";
 import { shortName, venueOf } from "@/lib/kits";
 import { backtest } from "@/lib/match-sim";
 import { requireMatch } from "@/lib/page-match";
-import { getLineup } from "@/lib/player-data";
+import { getLineups } from "@/lib/player-data";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -25,7 +25,7 @@ export default async function Page({ params }: Props) {
   const form = (id: number) => row(id)?.form ?? [];
   // Punto de partida: la posesion media de los dos equipos esta temporada.
   const ball = 50 + ((row(match.home.id)?.possession || 50) - (row(match.away.id)?.possession || 50)) / 2;
-  const xi = [getLineup(match.home.name), getLineup(match.away.name)];
+  const xi = await getLineups(match, season);
   if (!match.forecast || !xi[0] || !xi[1]) {
     return (
       <>
