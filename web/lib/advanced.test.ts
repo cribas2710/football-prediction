@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { advancedTable, matchMetrics, percentile } from "./advanced.ts";
 import { anySimulated, DATA_SOURCE_STATUS, note } from "./data-source.ts";
 import { firstDirection, sortRows, type Column } from "./sorting.ts";
-import { playerRows, surname } from "./players.ts";
+import { surname } from "./players.ts";
 import { lineup } from "./lineup.ts";
 import { backtest, matchEvents, momentum, ratings, tacticalMatrix } from "./match-sim.ts";
 import { seeded } from "./random.ts";
@@ -70,13 +70,6 @@ test("primer clic: de mejor a peor, tambien cuando menos es mejor", () => {
 
 test("lo que falta va al final en los dos sentidos", () => {
   for (const dir of ["asc", "desc"] as const) assert.equal(sortRows(list, columns, { key: "a", dir }).at(-1)!.n, "x");
-});
-
-test("jugadores: sin asistencias conocidas no se inventa el total", () => {
-  const base = { id: 7, name: "Erling Haaland", team: "Manchester City", position: "Offence", played: 16, goals: 15, penalties: 1 };
-  const [b, a] = playerRows([{ ...base, assists: null }, { ...base, id: 8, assists: 3 }]);
-  assert.deepEqual([a.assists, a.involvement, b.involvement], [null, null, 18]);
-  assert.deepEqual(playerRows([{ ...base, assists: null }]), [a]);
 });
 
 test("apellido corto para el campo", () => {

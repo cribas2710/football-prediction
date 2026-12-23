@@ -1,5 +1,4 @@
 import type { Photo } from "./photos.ts";
-import { round, seeded } from "./random.ts";
 import { isFinished } from "./stats.ts";
 import type { Match } from "./types.ts";
 
@@ -8,37 +7,56 @@ export type Scorer = {
   played: number; goals: number; assists: number | null; penalties: number | null; photo?: Photo;
 };
 export type SquadPlayer = { id: number; name: string; position: string };
-export type PlayerRow = Scorer & {
-  xg: number; xa: number; involvement: number | null;
-  perGame: number | null; involvementPerGame: number | null;
+/** Fila de la tabla `player_stats`. */
+export type PlayerStats = {
+  player_code: number; football_data_id: number | null; name: string; position: string; team: { name: string };
+  played: number; minutes: number; goals: number; penalties: number; assists: number;
+  shots: number; shots_on_target: number; chances_created: number; xg: number; xa: number;
+  /** Inicio del ultimo partido incluido. */
+  through: string;
+};
+/** De Wikidata. Lo genera `futbol profiles`. */
+export type Profile = { birth: string | null; height: number | null; country: string | null };
+
+export type PlayerRow = {
+  id: number; name: string; team: string; position: string; photo?: Photo;
+  age: number | null; height: number | null; country: string | null;
+  played: number; minutes: number; goals: number; penalties: number; assists: number; involvement: number;
+  shots: number; onTarget: number; chances: number; xg: number; xa: number;
+  goals90: number; involvement90: number;
   /** Parte de los goles de su equipo, de 0 a 1. */
   share: number | null;
   /** Puesto entre los goleadores de su club. Con los mismos goles, el mismo puesto. */
   clubRank: number;
 };
 
-const over = (part: number | null, total: number | undefined) => (part === null || !total ? null : part / total);
-const byGoals = (a: Scorer, b: Scorer) =>
-  b.goals - a.goals || (b.assists ?? 0) - (a.assists ?? 0) || a.played - b.played || a.name.localeCompare(b.name) || a.id - b.id;
+export function ageOn(birth: string, day: string) {
+  const years = Number(day.slice(0, 4)) - Number(birth.slice(0, 4));
+  return day.slice(5, 10) < birth.slice(5, 10) ? years - 1 : years;
+}
 
-/** Los primeros goleadores. Goles, partidos y asistencias son reales. xG y xA son SIMULADOS (ver data-source.ts). */
-export const playerRows = (scorers: Scorer[], goalsOf: Map<string, number> = new Map(), limit = 50): PlayerRow[] =>
-  scorers.toSorted(byGoals).slice(0, limit).map((s) => {
-    const random = seeded(`jugador-${s.id}`);
-    const involvement = s.assists === null ? null : s.goals + s.assists;
+const byGoals = (a: PlayerStats, b: PlayerStats) =>
+  b.goals - a.goals || b.assists - a.assists || a.minutes - b.minutes || a.name.localeCompare(b.name) || a.player_code - b.player_code;
+
+/** Todos los jugadores, del mas goleador al menos. Todo son datos reales. */
+export const playerRows = (stats: PlayerStats[], goalsOf: Map<string, number>, extra: (id: number) => { photo?: Photo; profile?: Profile } = () => ({})): PlayerRow[] =>
+  stats.toSorted(byGoals).map((s) => {
+    const { photo, profile } = s.football_data_id === null ? {} : extra(s.football_data_id);
+    const [team, involvement] = [s.team.name, s.goals + s.assists];
+    const teamTotal = goalsOf.get(team);
     return {
-      ...s,
-      xg: round(Math.max(0.3, s.goals * (0.72 + random() * 0.5) + random() * 0.8)),
-      xa: round(Math.max(0.1, (s.assists ?? 0) * (0.65 + random() * 0.5) + random() * 1.4)),
-      involvement,
-      perGame: over(s.goals, s.played),
-      involvementPerGame: over(involvement, s.played),
-      share: over(s.goals, goalsOf.get(s.team)),
-      clubRank: 1 + scorers.filter((o) => o.team === s.team && o.goals > s.goals).length,
+      // Negativo: sin ficha de football-data.org, para no chocar con el id de otro jugador.
+      id: s.football_data_id ?? -s.player_code, name: s.name, team, position: s.position, photo,
+      age: profile?.birth ? ageOn(profile.birth, s.through) : null, height: profile?.height ?? null, country: profile?.country ?? null,
+      played: s.played, minutes: s.minutes, goals: s.goals, penalties: s.penalties, assists: s.assists, involvement,
+      shots: s.shots, onTarget: s.shots_on_target, chances: s.chances_created, xg: s.xg, xa: s.xa,
+      goals90: (s.goals / s.minutes) * 90, involvement90: (involvement / s.minutes) * 90,
+      share: teamTotal ? s.goals / teamTotal : null,
+      clubRank: 1 + stats.filter((o) => o.team.name === team && o.goals > s.goals).length,
     };
   });
 
-/** Goles de cada equipo hasta `until` (AAAA-MM-DD): el dia de los datos de goleadores, para que la proporcion cuadre. */
+/** Goles de cada equipo hasta `until` (AAAA-MM-DD): el dia de los datos de jugador, para que la proporcion cuadre. */
 export function teamGoals(matches: Match[], until: string) {
   const goals = new Map<string, number>();
   for (const m of matches) {

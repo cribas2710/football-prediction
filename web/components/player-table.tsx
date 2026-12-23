@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { note } from "@/lib/data-source";
+import { decimal } from "@/lib/format";
 import { kitOf } from "@/lib/kits";
 import type { Photo as PhotoData } from "@/lib/photos";
 import { initials, POSITION_NAME, type PlayerRow } from "@/lib/players";
@@ -11,7 +11,7 @@ import { Kit } from "./kit";
 import { Photo } from "./photo";
 import { PLAYER_COLUMNS } from "./player-columns";
 import { Star } from "./star";
-import { Panel, SimulatedBanner } from "./ui";
+import { Panel } from "./ui";
 
 /** Foto redonda; sin foto con licencia, las iniciales con los colores del club. */
 export function Avatar({ name, team, photo, size = 28 }: { name: string; team: string; photo?: PhotoData; size?: number }) {
@@ -34,25 +34,22 @@ export function PlayerTable({ players, limit, title = "Estadísticas individuale
   const [sort, setSort] = useState<Sort>({ key: "goals", dir: "desc" });
   // Con limite es el resumen de la portada; sin el, la lista completa: filas altas, foto grande y todos los datos.
   const full = !limit;
-  const { goals, xg, assists, xa, involvement, played, perGame, involvementPerGame, share, penalties, clubRank } = PLAYER_COLUMNS;
-  const shown = full ? [goals, assists, involvement, played, perGame, involvementPerGame, share, penalties, clubRank, xg, xa] : [goals, xg, assists, xa, involvement, played];
+  const { goals, xg, assists, xa, involvement, played, minutes, goals90, involvement90, shots, onTarget, chances, share, penalties, clubRank } = PLAYER_COLUMNS;
+  const shown = full ? [goals, xg, assists, xa, involvement, played, minutes, goals90, involvement90, shots, onTarget, chances, share, penalties, clubRank] : [goals, xg, assists, xa, involvement, played];
   const columns: TableColumn<PlayerRow>[] = shown.map((c) =>
     ({ ...c, cell: (p) => <span className={`${full ? "text-base" : ""} ${sort.key === c.key ? "font-semibold text-mint" : ""}`}>{c.show(p)}</span> }));
   const list = sortRows(players, columns, sort).slice(0, limit);
   return (
-    <Panel title={title} note={[!full && note(["playerXg"]) && "xG y xA: datos simulados", updated && `Datos al ${updated}`].filter(Boolean).join(" • ")}
+    <Panel title={title} note={updated && `Datos al ${updated}`}
       action={
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {full && <SimulatedBanner metrics={["playerXg"]}>xG y xA: datos simulados</SimulatedBanner>}
         <label className="flex items-center gap-2 text-[13px] whitespace-nowrap text-soft">Ordenar por:
           <select value={sort.key} onChange={(e) => { const c = columns.find((x) => x.key === e.target.value)!; setSort({ key: c.key, dir: firstDirection(c) }); }}
             className="h-8.5 max-w-48 rounded-lg border border-line bg-raised px-2.5 text-text">
             {columns.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
           </select>
         </label>
-        </div>
       }>
-      <DataTable rows={list} columns={columns} sort={sort} onSort={setSort} rowKey={(p) => p.id} caption={title} minWidth={full ? 1120 : undefined}
+      <DataTable rows={list} columns={columns} sort={sort} onSort={setSort} rowKey={(p) => p.id} caption={title} minWidth={full ? 1320 : undefined}
         lead={[
           { label: "#", className: "w-10 pl-4 text-soft", cell: (_, i) => i + 1 },
           { label: "Jugador", className: full ? "min-w-56 py-1 sm:py-px" : "min-w-44 py-1.5", cell: (p) => <Person player={p} full={full} /> },
@@ -72,7 +69,7 @@ function Person({ player: p, full }: { player: PlayerRow; full: boolean }) {
   return (
     <span className="flex items-center gap-3 sm:gap-4">
       <span className="flex shrink-0 sm:hidden">{avatar(60)}</span><span className="flex shrink-0 max-sm:hidden">{avatar(46)}</span>
-      <span><span className="block text-base leading-tight font-semibold sm:text-[17px]">{p.name}</span><span className="block text-xs text-soft">{POSITION_NAME[p.position]}</span></span>
+      <span><span className="block text-base leading-tight font-semibold sm:text-[17px]">{p.name}</span><span className="block text-xs text-soft sm:whitespace-nowrap">{[POSITION_NAME[p.position], p.country, p.age !== null && `${p.age} años`, p.height && `${decimal(p.height / 100, 2)} m`].filter(Boolean).join(" · ")}</span></span>
     </span>
   );
 }

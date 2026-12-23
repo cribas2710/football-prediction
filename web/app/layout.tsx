@@ -28,7 +28,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <Header entries={entries} />
         <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6">{children}</main>
         <footer className="mx-auto flex w-full max-w-[1560px] flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-6 text-[13px] text-soft sm:px-6">
-          <p>Football data provided by the Football-Data.org API • <Link href="/creditos" className="underline decoration-line underline-offset-4 hover:text-text">Créditos de las fotos</Link></p>
+          <p>Football data provided by the Football-Data.org API • Jugadores: <a href="https://github.com/olbauday/FPL-Core-Insights" className="underline decoration-line underline-offset-4 hover:text-text">FPL-Core-Insights</a> • <Link href="/creditos" className="underline decoration-line underline-offset-4 hover:text-text">Créditos</Link></p>
           <p>Solo análisis, no aceptamos apuestas. +18</p>
         </footer>
       </body>
