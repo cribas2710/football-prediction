@@ -24,7 +24,6 @@ export const DATA_SOURCE_STATUS = {
   playerShots: { isSimulated: true },
   lineups: { isSimulated: true },
   // Partidos
-  odds: { isSimulated: true },
   matchEvents: { isSimulated: true },
 } satisfies Record<string, { isSimulated: boolean }>;
 

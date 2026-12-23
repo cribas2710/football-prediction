@@ -117,10 +117,9 @@ function Record({ names, records }: { names: Record<Side, string>; records: [Bac
         {records.map((r, i) => (
           <div key={i} className="rounded-xl border border-line bg-raised/50 px-4 py-3">
             <p className={`mb-1.5 text-sm font-medium ${i ? "text-away" : "text-home"}`}>{names[i ? "away" : "home"]}</p>
-            <dl className="grid grid-cols-3 gap-2 text-xs text-soft [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:text-text">
+            <dl className="grid grid-cols-2 gap-2 text-xs text-soft [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:text-text">
               <div><dd>{r.total ? percent(r.hits / r.total) : "–"}</dd><dt>Acierto 1X2 ({r.hits}/{r.total})</dt></div>
               <div><dd>{r.total ? percent(r.overs / r.total) : "–"}</dd><dt>Más/menos 2.5</dt></div>
-              <div><dd>–</dd><dt>ROI +EV: sin datos</dt></div>
             </dl>
           </div>
         ))}

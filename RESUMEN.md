@@ -13,13 +13,13 @@ Actualizado: 22-dic-2026
 
 ## Para retomar
 
-**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Está en la rama `rediseno-web`, subida a GitHub y sin unir a `main`. **La web no está publicada.**
+**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Todo está unido a `main` (pull request #4). **La web no está publicada.**
 
 **Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
 
 **Siguiente paso:**
 1. 25 y 26-dic: comprobar que las tareas automáticas corren y que se guardan las primeras predicciones en vivo. Hasta el 22-dic consta una ejecución programada, correcta.
-2. Que decidas si se publican las cuotas y el +EV simulados. Mi recomendación: quitarlos de la versión pública.
+2. Cuotas y +EV simulados: quitados de la web (decisión 50).
 3. Con tu visto bueno al diseño, subir la rama y publicar en Vercel.
 
 ## Qué vamos a construir
@@ -34,7 +34,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Se muestra:** probabilidades, cuota justa (`1 ÷ probabilidad`), estadísticas, comparación con el mercado e historial completo de aciertos y fallos.
 
-**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. El +EV aparece en la versión local con cuotas simuladas; recomiendo quitarlo antes de publicar (decisión 42).
+**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. Las cuotas y el +EV simulados se quitaron de la web (decisión 50).
 
 ## Conclusión de viabilidad
 
@@ -135,7 +135,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Elegir el nombre del proyecto (no bloquea).
 - [x] Reunir las referencias visuales para la fase 3.
 - [ ] Aprobar el rediseño de la web y su publicación.
-- [ ] Decidir si las cuotas y el +EV simulados se publican (decisión 42).
+- [x] Decidir si las cuotas y el +EV simulados se publican: se quitaron (decisión 50).
 - [ ] Poner el logo en `web/public/logos/leagues/premier-league.svg`, si tienes permiso para usarlo.
 
 **Míos**

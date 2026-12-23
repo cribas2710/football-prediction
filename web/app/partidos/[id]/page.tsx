@@ -7,10 +7,9 @@ import { ExactScore, KeyPlayers, Meetings, Styles, Trends, type KeyPlayer, type 
 import { MatchHead, MatchInfo } from "@/components/match-head";
 import { MatchTabs } from "@/components/match-tabs";
 import { buttonClass, Panel, quietButtonClass, ResultBar } from "@/components/ui";
-import { advancedTable, bestValue, percentile, simulatedOdds, type TeamStats } from "@/lib/advanced";
+import { advancedTable, percentile, type TeamStats } from "@/lib/advanced";
 import { getMeetings, getSeason } from "@/lib/data";
-import { note } from "@/lib/data-source";
-import { decimal, fairOdds, percent } from "@/lib/format";
+import { decimal, percent } from "@/lib/format";
 import { shortName } from "@/lib/kits";
 import { contributions } from "@/lib/lineup";
 import { markets } from "@/lib/markets";
@@ -54,7 +53,6 @@ export default async function Page({ params }: Props) {
     ? ([["home", contributions(xiHome, f.lambda_home)], ["away", contributions(xiAway, f.lambda_away)]] as const)
       .flatMap(([side, all]) => all.map((p) => ({ ...p, side, shots: 1 - (1 - p.goal) ** 3.2 }))).sort((x, y) => y.goal - x.goal)
     : [];
-  const value = match.status === "scheduled" ? bestValue(simulatedOdds(match)) : null;
 
   return (
     <>
@@ -75,11 +73,6 @@ export default async function Page({ params }: Props) {
               <div>
                 <p className="mb-2 flex justify-between gap-3 text-sm font-semibold"><span>{home}: {percent(f.p_home)}</span><span className="text-soft">Empate: {percent(f.p_draw)}</span><span>{away}: {percent(f.p_away)}</span></p>
                 <ResultBar className="h-2.5" parts={[[f.p_home, "bg-home"], [f.p_draw, "bg-draw"], [f.p_away, "bg-away"]]} />
-                {value && (
-                  <p className="mt-2 text-right text-[13px] text-soft">
-                    <span className="rounded bg-mint/15 px-1.5 py-0.5 font-semibold text-mint">+EV</span> {note(["odds"]) ? "simulado " : ""}en {{ home, draw: "Empate", away }[value.side]} ({decimal(value.price, 2)} vs {fairOdds(value.p)})
-                  </p>
-                )}
               </div>
               <Link href={`/partidos/${match.id}/simulador`} className={`${buttonClass} w-full`}><BoltIcon size={18} />Simular partido</Link>
             </section>

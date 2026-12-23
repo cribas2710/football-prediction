@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advancedTable, matchMetrics, percentile, simulatedOdds } from "./advanced.ts";
+import { advancedTable, matchMetrics, percentile } from "./advanced.ts";
 import { anySimulated, DATA_SOURCE_STATUS, note } from "./data-source.ts";
 import { firstDirection, sortRows, type Column } from "./sorting.ts";
 import { playerRows, surname } from "./players.ts";
@@ -44,13 +44,6 @@ test("percentil: el mejor 99, el peor 0, y en PPDA gana el menor", () => {
   const rows = [{ v: 8 }, { v: 10 }, { v: 12 }];
   assert.deepEqual(rows.map((r) => percentile(rows, r, (x) => x.v, true)), [99, 50, 0]);
   assert.deepEqual(rows.map((r) => percentile(rows, r, (x) => x.v)), [0, 50, 99]);
-});
-
-test("cuotas simuladas: valor esperado coherente con la probabilidad", () => {
-  const odds = simulatedOdds(season[4])!;
-  assert.equal(odds.length, 3);
-  for (const o of odds) assert.ok(o.price > 1 && Math.abs(o.ev - (o.p * o.price - 1)) < 1e-9);
-  assert.equal(simulatedOdds({ ...season[4], forecast: null }), null);
 });
 
 test("los avisos de datos simulados dependen de la bandera", () => {
