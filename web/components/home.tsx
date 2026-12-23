@@ -49,6 +49,7 @@ export function HomeBoard({ hero, rows, players, matches, renderedAt }: {
         </div>
         <div className="grid grid-cols-1 gap-4 lg:max-xl:col-start-2">
           <Upcoming matches={matches} renderedAt={renderedAt} />
+          {league.code && <Ranking rows={rows.filter((r) => !Number.isNaN(r.elo))} kind="elo" />}
           {league.code && <Ranking rows={rows} kind="last5" />}
         </div>
       </div>

@@ -58,6 +58,12 @@ test("un partido sin metricas no cuenta como cero", () => {
   assert.deepEqual([decimal(none.xg), signed(none.gDiff, 1)], ["–", "–"]);
 });
 
+test("el Elo es el de cada equipo, y falta si no se conoce", () => {
+  const rows = advancedTable(season, metrics, [{ team_id: 1, elo: 1612.6 }]);
+  assert.equal(rows.find((r) => r.team.id === 1)!.elo, 1613);
+  assert.ok(Number.isNaN(rows.find((r) => r.team.id === 2)!.elo));
+});
+
 test("percentil: el mejor 99, el peor 0, y en PPDA gana el menor", () => {
   const rows = [{ v: 8 }, { v: 10 }, { v: 12 }];
   assert.deepEqual(rows.map((r) => percentile(rows, r, (x) => x.v, true)), [99, 50, 0]);

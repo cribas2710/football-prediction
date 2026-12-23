@@ -76,8 +76,9 @@ export function PressureChart({ rows, title = "Intensidad de presión (PPDA vs F
 
 const recent = (r: TeamStats) => r.form.slice(-5).reduce((s, x) => s + (x === "W" ? 3 : x === "D" ? 1 : 0), 0);
 
-type Spec = { title: string; note?: string; value: (r: TeamStats) => number; show: (n: number) => string; lowest?: boolean; delta?: boolean };
+type Spec = { title: string; note?: string; value: (r: TeamStats) => number; show: (n: number) => string; lowest?: boolean; delta?: boolean; relative?: boolean };
 export const RANKINGS = {
+  elo: { title: "Fuerza del equipo (Elo)", note: "Según sus resultados en Premier y Championship", value: (r) => r.elo, show: (n) => decimal(n, 0), relative: true },
   possession: { title: "Mayor posesión (%)", note: note(["possession"]), value: (r) => r.possession, show: (n) => `${decimal(n)}%` },
   pressure: { title: "Mayor presión (menor PPDA)", note: note(["ppda"]), value: (r) => r.ppda, show: (n) => decimal(n), lowest: true },
   finishing: { title: "Diferencia de goles (G − xG)", note: note(["xg"]), value: (r) => r.gDiff, show: (n) => signed(n, 1), delta: true },
@@ -90,12 +91,13 @@ export const RANKINGS = {
 
 export function Ranking({ rows, kind }: Props & { kind: keyof typeof RANKINGS }) {
   const [all, setAll] = useState(false);
-  const { title, note: warning, value, show, lowest, delta }: Spec = RANKINGS[kind];
+  const { title, note: warning, value, show, lowest, delta, relative }: Spec = RANKINGS[kind];
   const list = rows.toSorted((a, b) => (lowest ? value(a) - value(b) : value(b) - value(a)));
   const values = list.map(value);
   const [low, high] = [Math.min(...values), Math.max(...values)];
   // Menos es mejor: el menor valor lleva la barra mas larga. Con signo: la longitud es el tamano.
-  const size = (n: number) => (lowest ? low / n : delta ? Math.abs(n) / Math.max(Math.abs(low), Math.abs(high)) : n / (high || 1));
+  // El Elo no tiene cero: la barra mide la distancia al mas debil, que conserva una decima parte.
+  const size = (n: number) => (relative ? 0.1 + (0.9 * (n - low)) / (high - low || 1) : lowest ? low / n : delta ? Math.abs(n) / Math.max(Math.abs(low), Math.abs(high)) : n / (high || 1));
   return (
     <Panel title={title} note={warning || undefined}>
       <ol className="px-4 py-2 sm:px-5">

@@ -33,5 +33,8 @@ export type TeamMetrics = {
   progressive_passes: number; direct_attacks: number;
 };
 
+/** Fuerza actual de un equipo, segun nuestro Elo. */
+export type TeamRating = { team_id: number; elo: number };
+
 /** Filas: goles del local. Columnas: goles del visitante. */
 export type Matrix = number[][];

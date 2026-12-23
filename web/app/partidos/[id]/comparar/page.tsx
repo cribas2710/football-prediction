@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MatchHead, MatchInfo } from "@/components/match-head";
 import { MatchTabs } from "@/components/match-tabs";
 import { Form, Panel } from "@/components/ui";
-import { getSeason, getTeamMetrics } from "@/lib/data";
+import { getSeason, getTeamMetrics, getTeamRatings } from "@/lib/data";
 import { decimal, percent } from "@/lib/format";
 import { requireMatch } from "@/lib/page-match";
 import { advancedTable, type TeamStats as Row } from "@/lib/advanced";
@@ -16,8 +16,8 @@ const ONE = { W: "victoria", D: "empate", L: "derrota" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const match = await requireMatch(params);
-  const [season, metrics] = await Promise.all([getSeason(), getTeamMetrics(match.season.label)]);
-  const rows = advancedTable(season, metrics);
+  const [season, metrics, ratings] = await Promise.all([getSeason(), getTeamMetrics(match.season.label), getTeamRatings()]);
+  const rows = advancedTable(season, metrics, ratings);
   const position = (id: number) => rows.findIndex((r) => r.team.id === id) + 1;
   const [h, a] = [match.home, match.away].map((t) => rows.find((r) => r.team.id === t.id));
   if (!h || !a) return <><MatchTabs match={match} page="compare" /><MatchHead match={match} forms={[[], []]} foot="Estos equipos no comparten la temporada actual."><MatchInfo match={match} /></MatchHead></>;
@@ -26,6 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // [nombre, valor, formato, menos es mejor]
   const stats: [string, (r: Row) => number, (n: number) => string, boolean?][] = [
     ["Posición", (r) => position(r.team.id), String, true],
+    ["Fuerza (Elo)", (r) => r.elo, (n) => decimal(n, 0)],
     ["Puntos", (r) => r.points, String],
     ["Puntos esperados", (r) => r.xpts, decimal],
     ["Puntos en casa", (r) => r.homePoints, String],
