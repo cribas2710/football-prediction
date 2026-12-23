@@ -11,8 +11,10 @@ export default async function Page() {
   const players = getPlayers(await getSeason());
   return (
     <div className="grid grid-cols-1 justify-items-start gap-4 [&>section]:w-full">
-      <h1 className="text-2xl">Jugadores</h1>
-      <SimulatedBanner metrics={["playerXg"]}>xG y xA estimados (datos simulados)</SimulatedBanner>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h1 className="text-2xl">Jugadores</h1>
+        <SimulatedBanner metrics={["playerXg"]}>xG y xA estimados (datos simulados)</SimulatedBanner>
+      </div>
       <PlayerTable players={players} title={`Los ${players.length} máximos goleadores — Premier League`} updated={dayName(playersUpdated, { day: "numeric", month: "short" })} />
     </div>
   );

@@ -52,7 +52,7 @@ export function PlayerTable({ players, limit, title = "Estadísticas individuale
       <DataTable rows={list} columns={columns} sort={sort} onSort={setSort} rowKey={(p) => p.id} caption={title} minWidth={full ? 1120 : undefined}
         lead={[
           { label: "#", className: "w-10 pl-4 text-soft", cell: (_, i) => i + 1 },
-          { label: "Jugador", className: full ? "min-w-56 py-3" : "min-w-44 py-1.5", cell: (p) => <Person player={p} full={full} /> },
+          { label: "Jugador", className: full ? "min-w-56 py-1" : "min-w-44 py-1.5", cell: (p) => <Person player={p} full={full} /> },
           { label: "Equipo", cell: (p) => <span className="flex items-center gap-2 text-soft" title={p.team}><Kit team={p.team} size={full ? 26 : 18} />{kitOf(p.team).code}</span> },
         ]}
         tail={[{ label: "Seguir", className: "w-14 pr-3", cell: (p) => <Star id={p.id} name={p.name} kind="players" /> }]} />
@@ -68,7 +68,7 @@ function Person({ player: p, full }: { player: PlayerRow; full: boolean }) {
   if (!full) return <span className="flex items-center gap-2.5 font-medium">{avatar(44)}<span className="truncate">{p.name}</span></span>;
   return (
     <span className="flex items-center gap-3 sm:gap-4">
-      <span className="flex shrink-0 sm:hidden">{avatar(68)}</span><span className="flex shrink-0 max-sm:hidden">{avatar(96)}</span>
+      <span className="flex shrink-0 sm:hidden">{avatar(60)}</span><span className="flex shrink-0 max-sm:hidden">{avatar(66)}</span>
       <span><span className="block text-base font-semibold sm:text-lg">{p.name}</span><span className="text-[13px] text-soft">{POSITION_NAME[p.position]}</span></span>
     </span>
   );
