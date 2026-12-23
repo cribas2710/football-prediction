@@ -7,8 +7,20 @@ Actualizado: 22-dic-2026
 - **Fase 0 (plan):** 0A (viabilidad) y 0B (diseño técnico) aprobadas. 0C (producto y roadmap) aprobada el 22-dic. **Fase 0 terminada.**
 - **Fase 1 (datos), en curso desde el 22-dic:** Supabase cargado con 14,188 partidos, primera captura de cuotas hecha y tareas automáticas en marcha. Falta verlas funcionar 3 días seguidos.
 - **Fase 2 (modelo base), en curso:** Elo y Poisson superan con claridad a la referencia en 1X2 (Log-Loss 0.965 y 0.964 frente a 1.065). En Over 2.5 y BTTS la mejora aún no está demostrada. Registro en vivo activado para la jornada del 26-dic.
+- **Fase 3 (web), adelantada al 22-dic:** segunda versión, rediseñada con tus referencias, funcionando en local (rama `rediseno-web`). Falta que la apruebes y publicarla. Parte de sus datos son simulados y llevan aviso.
 - Cuentas de football-data.org, The Odds API y Supabase conectadas. Sin gastos.
 - **El fantasy se construirá** y se estrena en agosto de 2027 (decisión del dueño, 22-dic).
+
+## Para retomar
+
+**Último día de trabajo (22-dic):** portada y Partidos rehechas según tus imágenes, simulador de partido fotos con licencia libre de los goleadores, lista de Jugadores con los 50 primeros, filas altas, foto grande y más estadísticas reales y portada reordenada. Está en la rama `rediseno-web`, subida a GitHub y sin unir a `main`. **La web no está publicada.**
+
+**Ver la web:** en la carpeta `web`, ejecutar `npx next build` y `npx next start -p 3100`, y abrir http://localhost:3100.
+
+**Siguiente paso:**
+1. 25 y 26-dic: comprobar que las tareas automáticas corren y que se guardan las primeras predicciones en vivo. Hasta el 22-dic consta una ejecución programada, correcta.
+2. Que decidas si se publican las cuotas y el +EV simulados. Mi recomendación: quitarlos de la versión pública.
+3. Con tu visto bueno al diseño, subir la rama y publicar en Vercel.
 
 ## Qué vamos a construir
 
@@ -22,7 +34,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Se muestra:** probabilidades, cuota justa (`1 ÷ probabilidad`), estadísticas, comparación con el mercado e historial completo de aciertos y fallos.
 
-**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", etiqueta +EV, Kelly ni promesas de ganancia.
+**No se muestra:** apuestas, enlaces a casas, "apuesta a esto", Kelly ni promesas de ganancia. El +EV aparece en la versión local con cuotas simuladas; recomiendo quitarlo antes de publicar (decisión 42).
 
 ## Conclusión de viabilidad
 
@@ -58,7 +70,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 
 **Jugadores**
 - Ninguna fuente gratuita revisada da tiros y regates actuales con permiso de uso. Nueva candidata: **apifootball.com**, a $21/mes con la Premier y 15 días de prueba. **No es API-Football** (api-football.com, $19/mes), que no ha respondido.
-- apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no los usaremos.
+- apifootball.com respondió por correo el 22-dic: permite el uso descrito (web gratis o de pago), entrenar modelos y conservar los datos, y no pide licencia adicional para un fantasy sin premios. No tiene licencia de logos ni fotos: no usaremos los suyos.
 - Su documentación incluye minutos, goles, asistencias, tarjetas, tiros y regates por jugador y partido. Falta comprobar temporadas históricas, calidad y el significado de los valores vacíos. Sus términos web hablan de uso "personal, no comercial" sin su consentimiento, así que hay que conservar el correo.
 - Sportmonks tiene los datos, pero prohíbe guardarlos o publicarlos sin permiso escrito.
 - The Odds API tiene cuotas de tiros por jugador, pero no de regates.
@@ -121,7 +133,10 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Crear la cuenta gratuita en [The Odds API](https://the-odds-api.com/).
 - [ ] Decidir si la web muestra Poisson para todos los mercados (propuesta en el informe de la fase 2).
 - [ ] Elegir el nombre del proyecto (no bloquea).
-- [ ] Reunir las referencias visuales para la fase 3.
+- [x] Reunir las referencias visuales para la fase 3.
+- [ ] Aprobar el rediseño de la web y su publicación.
+- [ ] Decidir si las cuotas y el +EV simulados se publican (decisión 42).
+- [ ] Poner el logo en `web/public/logos/leagues/premier-league.svg`, si tienes permiso para usarlo.
 
 **Míos**
 - [x] Parte 0B: diseño técnico.
@@ -134,9 +149,24 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [x] Fase 1: informe de calidad y preguntas de entrevista.
 - [x] Fase 2: referencia ingenua, Elo, pruebas de fuga y evaluación histórica.
 - [x] Fase 2: Poisson con matriz de marcadores, Over/Under y BTTS.
+- [x] Fase 3: primera versión local (portada, partidos, partido, comparar, simular, estadísticas, equipos e historial).
+- [x] Fase 3: rediseño con tus referencias y simulador de partido.
+- [x] Fase 3: portada y Partidos según tus imágenes, y fotos de goleadores con créditos.
+- [ ] Fase 3: actualizar goleadores y plantillas de forma automática (hoy: `futbol players` a mano).
+- [ ] Fase 3: publicar en Vercel, con tu aprobación.
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
+
+## Qué pediste para la web y aún no tiene datos reales
+
+En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
+
+| Pedido | Motivo | Cuándo |
+|---|---|---|
+| Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
+| Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
+| xG, xGA, PPDA, valor de mercado y datos físicos | Ninguna fuente revisada los da con permiso | Sin fecha |
 
 ## Fases
 
@@ -145,7 +175,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 | 0 | Plan | Diciembre | $0 | Terminada |
 | 1 | Datos | 22-dic a 17-ene | $0 | En curso |
 | 2 | Modelo base | Adelantada al 22-dic; límite 7-feb | $0 | En curso |
-| 3 | Web pública | 8-feb a 28-feb | $0 | Pendiente |
+| 3 | Web pública | Adelantada al 22-dic; límite 28-feb | $0 | En curso |
 | 4 | Operación en vivo | 1-mar a 18-abr | $0 | Pendiente |
 | 5A | Probabilidades por jugador | 19-abr a 16-may; estreno real en agosto | $21 | Pendiente |
 | 5B | Mejora del modelo | Después del fantasy | $21 si sigue 5A | Pendiente |

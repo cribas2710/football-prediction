@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #060913;
+  --color-panel: #0c1222;
+  --color-raised: #131c33;
+  --color-line: rgb(110 145 255 / 0.14);
+  --color-active: rgb(99 140 255 / 0.38);
+  --color-home: #4f8bff;
+  --color-action: #2b66e8;
+  --color-away: #ff6b4a;
+  --color-draw: #475569;
+  --color-mint: #2dd4bf;
+  --color-rose: #fb7185;
+  --color-amber: #f59e0b;
+  --color-star: #ffb03a;
+  --color-text: #f1f5f9;
+  --color-soft: #94a3b8;
+  --color-dim: #64748b;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --breakpoint-xl: 77.5rem;
+  --shadow-glow: 0 0 18px rgb(79 139 255 / 0.12);
+  --shadow-press: 0 0 22px rgb(79 139 255 / 0.35);
+}
+
+@layer base {
+  html { color-scheme: dark; scrollbar-color: #26335a transparent; scrollbar-width: thin; }
+  body { background: var(--color-ink); color: var(--color-text); font-variant-numeric: tabular-nums; font-size: 15px; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
+  a, button, summary, select, input { -webkit-tap-highlight-color: transparent; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-home); outline-offset: 2px; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(180deg, var(--color-panel), #090e1b);
+}
+@utility figures { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+}
