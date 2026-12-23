@@ -1,6 +1,6 @@
 # Jugadores en tarjetas y portada reordenada
 
-Estado: aprobado por el dueño el 22-dic-2026.
+Estado: aprobado por el dueño el 22-dic-2026. **Corregido el mismo día:** al verlo, el dueño rechazó las tarjetas. Jugadores sigue siendo una lista con un jugador por fila, más alta, con la foto circular grande y las mismas estadísticas nuevas en columnas.
 
 **Para qué:** reconocer a cada jugador de un vistazo y que la portada ayude más a decidir.
 
