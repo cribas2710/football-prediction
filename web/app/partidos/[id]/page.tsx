@@ -8,7 +8,7 @@ import { MatchHead, MatchInfo } from "@/components/match-head";
 import { MatchTabs } from "@/components/match-tabs";
 import { buttonClass, Panel, quietButtonClass, ResultBar } from "@/components/ui";
 import { advancedTable, percentile, type TeamStats } from "@/lib/advanced";
-import { getMeetings, getSeason } from "@/lib/data";
+import { getMeetings, getSeason, getTeamMetrics } from "@/lib/data";
 import { decimal, percent } from "@/lib/format";
 import { shortName } from "@/lib/kits";
 import { contributions } from "@/lib/lineup";
@@ -26,26 +26,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 type Measure = [name: string, value: (r: TeamStats) => number, lowerIsBetter?: boolean];
 const PROFILE: Measure[] = [
-  ["Ataque", (r) => r.xg], ["Presión", (r) => r.ppda, true], ["Posesión", (r) => r.possession],
-  ["Contraataque", (r) => r.counter], ["Defensa", (r) => r.xga, true], ["Balón parado", (r) => r.setPieces],
+  ["Ataque", (r) => r.xg / r.measured], ["Presión", (r) => r.ppda, true], ["Posesión", (r) => r.possession],
+  ["Contraataque", (r) => r.counter], ["Defensa", (r) => r.xga / r.measured, true], ["Balón parado", (r) => r.setPieces],
 ];
 const RANKING: Measure[] = [
   ["Ataque posicional", (r) => r.progressive], ["Presión alta (PPDA)", (r) => r.ppda, true], ["Contraataque directo", (r) => r.counter],
-  ["Dominio (Field Tilt)", (r) => r.fieldTilt], ["Solidez defensiva", (r) => r.xga, true], ["Balón parado", (r) => r.setPieces],
+  ["Dominio (Field Tilt)", (r) => r.fieldTilt], ["Solidez defensiva", (r) => r.xga / r.measured, true], ["Balón parado", (r) => r.setPieces],
 ];
 
 export default async function Page({ params }: Props) {
   const match = await requireMatch(params);
-  const [season, h2h] = await Promise.all([getSeason(), getMeetings(match.home.id, match.away.id, match.kickoff_at)]);
+  const [season, h2h, metrics] = await Promise.all([getSeason(), getMeetings(match.home.id, match.away.id, match.kickoff_at), getTeamMetrics(match.season.label)]);
   // Un partido jugado se analiza solo con lo que habia pasado antes.
   const before = season.filter((m) => m.kickoff_at < match.kickoff_at);
   const [home, away] = [shortName(match.home.name), shortName(match.away.name)];
   const list = trends(before, { ...match.home, name: home }, { ...match.away, name: away }).filter((t) => t.share >= 0.5);
   const f = match.forecast;
   const groups = f ? markets(f.score_matrix, home, away) : [];
-  const rows = advancedTable(before).filter((r) => r.played);
+  const rows = advancedTable(before, metrics).filter((r) => r.played);
   const [h, a] = [match.home, match.away].map((t) => rows.find((r) => r.team.id === t.id));
-  const compare = (measures: Measure[]): Style[] => h && a ? measures.map(([name, value, lower]) => ({ name, home: percentile(rows, h, value, lower), away: percentile(rows, a, value, lower) })) : [];
+  const measured = rows.filter((r) => r.measured);
+  const compare = (measures: Measure[]): Style[] => h?.measured && a?.measured ? measures.map(([name, value, lower]) => ({ name, home: percentile(measured, h, value, lower), away: percentile(measured, a, value, lower) })) : [];
   const profile = compare(PROFILE);
   const strength = (side: "home" | "away") => profile.toSorted((x, y) => y[side] - x[side])[0]?.name;
   const [xiHome, xiAway] = [getLineup(match.home.name), getLineup(match.away.name)];

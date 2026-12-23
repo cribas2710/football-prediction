@@ -15,6 +15,7 @@ from futbol import (
     odds,
     openfootball,
     photos,
+    pitchapi,
     player_stats,
     players,
     profiles,
@@ -24,7 +25,7 @@ from futbol import (
     teams,
 )
 
-KEYS = ("DATABASE_URL", "FOOTBALL_DATA_TOKEN", "ODDS_API_KEY")
+KEYS = ("DATABASE_URL", "FOOTBALL_DATA_TOKEN", "ODDS_API_KEY", "PITCHAPI_API_KEY")
 
 
 class ConfigError(RuntimeError):
@@ -144,6 +145,15 @@ def cmd_team_stats(conn, client, now, run) -> None:
         raise SystemExit(f"Faltan los xG de {late} partidos de hace mas de una semana")
 
 
+def cmd_metrics(conn, client, now, run) -> None:
+    result = pitchapi.load(conn, client, secret("PITCHAPI_API_KEY"), current_season(now), now)
+    run.rows = result.loaded
+    print(f"Metricas de {result.loaded} partidos nuevos o recientes")
+    print(f"Sin datos o que no cuadran: {', '.join(result.skipped) or 'ninguno'}")
+    if result.late:
+        raise SystemExit(f"Faltan las metricas de {result.late} partidos de hace mas de dos dias")
+
+
 def cmd_profiles(conn, client, now, run) -> None:
     run.rows, missing = profiles.update(client)
     print(f"{run.rows} fichas de Wikidata. Sin ficha: {', '.join(missing) or 'ninguno'}")
@@ -169,6 +179,7 @@ COMMANDS = {
     "photos": (cmd_photos, "descarga fotos con licencia libre de los goleadores"),
     "stats": (cmd_stats, "actualiza las estadisticas avanzadas de jugador"),
     "team-stats": (cmd_team_stats, "guarda en privado el xG por equipo para el modelo en prueba"),
+    "metrics": (cmd_metrics, "actualiza las metricas avanzadas de equipo (PitchAPI)"),
     "profiles": (cmd_profiles, "actualiza edad, altura y pais de los goleadores (Wikidata)"),
     "odds": (cmd_odds, "captura las cuotas de los partidos en ventana"),
     "odds-now": (cmd_odds_now, "captura las cuotas de la proxima jornada (unos 12 creditos)"),

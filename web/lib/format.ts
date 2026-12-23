@@ -1,7 +1,7 @@
 export const percent = (p: number) => `${Math.round(p * 100)}%`;
 export const fairOdds = (p: number) => (p > 0.005 ? (1 / p).toFixed(2) : "–");
-export const decimal = (n: number, digits = 1) => n.toFixed(digits);
-export const signed = (n: number, digits = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
+export const decimal = (n: number, digits = 1) => (Number.isNaN(n) ? "–" : n.toFixed(digits));
+export const signed = (n: number, digits = 0) => Number.isNaN(n) ? "–" : `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
 
 /** Zona del servidor y del primer pintado; despues se usa la del visitante. */
 export const DEFAULT_ZONE = "America/Tegucigalpa";

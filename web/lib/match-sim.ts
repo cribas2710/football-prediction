@@ -1,4 +1,3 @@
-import type { SideMetrics } from "./advanced.ts";
 import { assistWeight, goalWeight, type Lineup, type Starter } from "./lineup.ts";
 import { clamp, normal, pick, poisson, round, type Random } from "./random.ts";
 import { favourite, isFinished, outcomeOf } from "./stats.ts";
@@ -56,9 +55,9 @@ export function ratings(xi: Pair, events: MatchEvent[], score: Score, random: Ra
   return marks;
 }
 
-/** SIMULADO, salvo los goles. */
-export function boxScore(metrics: { home: SideMetrics; away: SideMetrics }, lambdas: Score, score: Score, events: MatchEvent[], random: Random) {
-  const possession = Math.round(clamp(metrics.home.possession + normal(random) * 3, 25, 75));
+/** SIMULADO, salvo los goles. `ball`: posesion que se espera del local. */
+export function boxScore(ball: number, lambdas: Score, score: Score, events: MatchEvent[], random: Random) {
+  const possession = Math.round(clamp(ball + normal(random) * 3, 25, 75));
   return Object.fromEntries(SIDES.map((side) => {
     const [goals, other] = [score[side], side === "home" ? score.away : score.home];
     const onTarget = goals + poisson(Math.max(0.5, lambdas[side] * 1.9), random);

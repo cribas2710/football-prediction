@@ -47,7 +47,7 @@ export function SimulationReport({ run, names, codes, records, children }: {
           <p className="flex flex-wrap gap-4 px-4 pb-4 text-[13px] text-soft sm:px-5">{[["bg-home", `Gana ${codes.home}`], ["bg-dim", "Empate"], ["bg-away", `Gana ${codes.away}`]].map(([c, t]) => <span key={t} className="flex items-center gap-2"><span className={`size-2.5 rounded-full ${c}`} />{t}</span>)}</p>
         </Panel>
 
-        <Panel title="Curva de goles esperados (xG Monte Carlo)" note={["Líneas: media del modelo", note(["xg"]) && "Forma de la curva: datos simulados"].filter(Boolean).join(" • ")} action={legend}>
+        <Panel title="Curva de goles esperados (xG Monte Carlo)" note={["Líneas: media del modelo", note(["matchEvents"]) && "Forma de la curva: datos simulados"].filter(Boolean).join(" • ")} action={legend}>
           <div className="grid gap-4 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_140px] sm:px-5">
             <div className="h-[290px]">
               <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 290 }}>

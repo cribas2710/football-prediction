@@ -24,5 +24,14 @@ export type Match = {
   forecast: Probabilities | null;
 };
 
+/** Metricas avanzadas de un equipo en un partido (PitchAPI). */
+export type TeamMetrics = {
+  match_id: number; team_id: number;
+  xg: number; xg_set_piece: number; xg_on_target: number;
+  possession: number; field_tilt: number;
+  opponent_passes: number; defensive_actions: number;
+  progressive_passes: number; direct_attacks: number;
+};
+
 /** Filas: goles del local. Columnas: goles del visitante. */
 export type Matrix = number[][];

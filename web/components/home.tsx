@@ -19,6 +19,7 @@ export function HomeBoard({ hero, rows, players, matches, renderedAt }: {
 }) {
   const [slug, setSlug] = useState(DEFAULT_LEAGUE.slug);
   const league = leagueBySlug(slug);
+  const measured = rows.filter((r) => r.measured);
   const guide = <><Favourites matches={matches} renderedAt={renderedAt} /><Runs rows={rows} /></>;
   return (
     <div className="grid grid-cols-1 gap-4">
@@ -57,8 +58,8 @@ export function HomeBoard({ hero, rows, players, matches, renderedAt }: {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <AttackDefence rows={rows} wide />
             <PointsChart rows={rows} wide />
-            <GoalsChart rows={rows} title="Goles reales y esperados (xG)" />
-            <PressureChart rows={rows} title="Presión y dominio" />
+            {measured.length > 0 && <GoalsChart rows={measured} title="Goles reales y esperados (xG)" />}
+            {measured.length > 0 && <PressureChart rows={measured} title="Presión y dominio" />}
           </div>
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2"><Ranking rows={rows} kind="btts" /><Ranking rows={rows} kind="over25" /></div>
           <Link href="/estadisticas" className={`${quietButtonClass} justify-self-center`}>Ver todas las estadísticas</Link>

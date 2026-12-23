@@ -21,8 +21,8 @@ const join = (...parts: string[]) => parts.filter(Boolean).join(" • ");
 export function AttackDefence({ rows, choose = false, wide = choose }: Props & { choose?: boolean; wide?: boolean }) {
   const [mode, setMode] = useState<"expected" | "real">(choose ? "expected" : "real");
   const expected = mode === "expected";
-  const attack = (r: TeamStats) => per90(expected ? r.xg : r.goalsFor, r.played);
-  const defence = (r: TeamStats) => per90(expected ? r.xga : r.goalsAgainst, r.played);
+  const attack = (r: TeamStats) => expected ? per90(r.xg, r.measured) : per90(r.goalsFor, r.played);
+  const defence = (r: TeamStats) => expected ? per90(r.xga, r.measured) : per90(r.goalsAgainst, r.played);
   const [x, y] = [range(rows.map(attack), 0.1, 0.4), range(rows.map(defence), 0.1, 0.4)];
   return (
     <Panel title={choose ? `Ataque y defensa (${expected ? "xG vs xGA" : "goles"} por partido)` : "Ataque y defensa"} note={expected ? note(["xg", "xga"]) : "Arriba a la derecha, los mejores"}
@@ -47,17 +47,17 @@ export function PointsChart({ rows, title = "Puntos reales y esperados", wide }:
 }
 
 export function GoalsChart({ rows, each = false, title = "Goles reales vs goles esperados (xG)", wide = true }: Props & { each?: boolean; title?: string; wide?: boolean }) {
-  const scale = (n: number, r: TeamStats) => (each ? per90(n, r.played) : n);
+  const scale = (n: number, r: TeamStats) => (each ? per90(n, r.measured) : n);
   const digits = each ? 2 : 1;
   const step = each ? 0.5 : 10;
-  const domain = range(rows.flatMap((r) => [scale(r.goalsFor, r), scale(r.xg, r)]), each ? 0.05 : 1, step);
+  const domain = range(rows.flatMap((r) => [scale(r.measuredGoals, r), scale(r.xg, r)]), each ? 0.05 : 1, step);
   const ticks = steps(domain, step);
   return (
     <Panel title={title} note={join(wide ? "Línea: marcar justo lo esperado" : "Línea: lo esperado", note(["xg"]))}>
       <Plot wide={wide} x={each ? "xG por 90'" : "Goles esperados (xG)"} y={each ? "Goles por 90'" : "Goles anotados"} diagonal format={each ? "number" : "whole"}
         domain={{ x: domain, y: domain }} ticks={{ x: ticks, y: ticks }} corners={wide ? { topLeft: "Eficacia / Sobrerrendimiento", bottomRight: "Baja definición / Mala suerte" } : {}}
-        points={points(rows, (r) => scale(r.xg, r), (r) => scale(r.goalsFor, r), (r) =>
-          `${decimal(scale(r.goalsFor, r), each ? 2 : 0)} goles • ${decimal(scale(r.xg, r), digits)} xG • Dif. ${signed(scale(r.goalsFor, r) - scale(r.xg, r), digits)}`)} />
+        points={points(rows, (r) => scale(r.xg, r), (r) => scale(r.measuredGoals, r), (r) =>
+          `${decimal(scale(r.measuredGoals, r), each ? 2 : 0)} goles • ${decimal(scale(r.xg, r), digits)} xG • Dif. ${signed(scale(r.measuredGoals, r) - scale(r.xg, r), digits)}`)} />
     </Panel>
   );
 }

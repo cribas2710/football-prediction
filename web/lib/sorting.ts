@@ -22,7 +22,8 @@ export function sortRows<T>(rows: T[], columns: Column<T>[], sort: Sort): T[] {
   const column = columns.find((c) => c.key === sort.key);
   if (!column) return rows;
   return [...rows].sort((a, b) => {
-    const [x, y] = [column.value(a), column.value(b)];
+    // Un dato ausente puede llegar como null o como NaN.
+    const [x, y] = [column.value(a), column.value(b)].map((v) => (Number.isNaN(v) ? null : v));
     if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
     return sort.dir === "asc" ? x - y : y - x;
   });

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MatchHead, MatchInfo } from "@/components/match-head";
 import { MatchTabs } from "@/components/match-tabs";
 import { Form, Panel } from "@/components/ui";
-import { getSeason } from "@/lib/data";
+import { getSeason, getTeamMetrics } from "@/lib/data";
 import { decimal, percent } from "@/lib/format";
 import { requireMatch } from "@/lib/page-match";
 import { advancedTable, type TeamStats as Row } from "@/lib/advanced";
@@ -16,7 +16,8 @@ const ONE = { W: "victoria", D: "empate", L: "derrota" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const match = await requireMatch(params);
-  const rows = advancedTable(await getSeason());
+  const [season, metrics] = await Promise.all([getSeason(), getTeamMetrics(match.season.label)]);
+  const rows = advancedTable(season, metrics);
   const position = (id: number) => rows.findIndex((r) => r.team.id === id) + 1;
   const [h, a] = [match.home, match.away].map((t) => rows.find((r) => r.team.id === t.id));
   if (!h || !a) return <><MatchTabs match={match} page="compare" /><MatchHead match={match} forms={[[], []]} foot="Estos equipos no comparten la temporada actual."><MatchInfo match={match} /></MatchHead></>;
@@ -31,8 +32,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     ["Puntos fuera", (r) => r.awayPoints, String],
     ["Goles por partido", per((r) => r.goalsFor), (n) => decimal(n, 2)],
     ["Goles recibidos por partido", per((r) => r.goalsAgainst), (n) => decimal(n, 2), true],
-    ["xG por partido", per((r) => r.xg), (n) => decimal(n, 2)],
-    ["xGA por partido", per((r) => r.xga), (n) => decimal(n, 2), true],
+    ["xG por partido", (r) => r.xg / r.measured, (n) => decimal(n, 2)],
+    ["xGA por partido", (r) => r.xga / r.measured, (n) => decimal(n, 2), true],
     ["Posesión", (r) => r.possession, (n) => `${decimal(n)}%`],
     ["PPDA", (r) => r.ppda, decimal, true],
     ["Porterías a cero", (r) => r.cleanSheets, String],
@@ -54,7 +55,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <dl>
           {stats.map(([name, value, format, lower]) => {
             const [x, y] = [value(h), value(a)];
-            const best = neutral.has(name) || x === y ? 0 : (x > y) !== Boolean(lower) ? 1 : 2;
+            const best = neutral.has(name) || x === y || Number.isNaN(x - y) ? 0 : (x > y) !== Boolean(lower) ? 1 : 2;
             const top = Math.max(x, y) || 1;
             // En la posicion, la barra mas larga es la del mejor.
             const size = (n: number) => (name === "Posición" ? (rows.length + 1 - n) / rows.length : n / top);

@@ -79,7 +79,7 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - 7 de los 466 jugadores con minutos no tienen ficha en football-data.org. Las equivalencias dudosas se revisan a mano en `data/player_aliases.csv`.
 
 - **Ben Griffis** publica xG, PPDA y Field Tilt por equipo y partido desde 2021-22. Lo usamos en privado (`futbol team-stats`) para el modelo en prueba; publicar sus cifras exige su permiso.
-- **PitchAPI** ofrece gratis PPDA y otras métricas avanzadas y permite publicarlas. Es muy reciente y no dice de dónde salen sus datos: falta comprobarla (necesita `PITCHAPI_API_KEY` en `.env`).
+- **PitchAPI** ofrece gratis PPDA y otras métricas avanzadas y permite publicarlas. Comprobada con los 160 partidos jugados: marcadores, posesión, tiros y xG coinciden con otras fuentes. Su PPDA ordena a los equipos casi igual que el de Griffis, pero sale algo más bajo: no mezclar los dos. Es muy reciente y no dice de dónde salen sus datos; la clave va en `PITCHAPI_API_KEY`.
 
 **Cuotas**
 - Primera captura (22-dic, casas británicas): 1X2 y BTTS en 10 de 10 partidos; Over/Under 2.5 en 8 de 10 y con 3 casas como máximo.
@@ -166,20 +166,22 @@ Una web en español con **estadísticas y probabilidades de fútbol para quien a
 - [ ] Fase 3: publicar en Vercel, con tu aprobación.
 - [ ] Fase 2: comprobar las primeras predicciones en vivo (25 y 26-dic).
 - [ ] Fase 2: comparar `poisson-xg` con `poisson` cuando haya suficientes partidos en vivo.
-- [ ] Comprobar PitchAPI con los partidos jugados antes de mostrar su PPDA.
+- [x] Comprobar PitchAPI y sustituir las métricas simuladas de equipo por las reales.
+- [ ] Poner `PITCHAPI_API_KEY` en los secretos de GitHub: sin ella falla `futbol metrics` en la tarea diaria.
+- [ ] Mapa de tiros, alineaciones y tiros de jugador reales (PitchAPI).
 
 **Sin verificar:** precios, campos y términos de API-Football, porque su web bloqueó mi acceso. No afecta al MVP.
 
 ## Qué pediste para la web y aún no tiene datos reales
 
-En la web local, casi todo esto se ve con datos simulados y un aviso. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
+En la web local, las alineaciones, los tiros de jugador y las jugadas del simulador son simulados y llevan aviso; las métricas de equipo ya son reales. Las lesiones y los escudos no se muestran. Las fotos de los goleadores son de Wikimedia Commons, con licencia libre y créditos en `/creditos`; se renuevan con `futbol photos` y el encuadre (`focus` en `web/data/photos.json`) se anota a mano. No usarlas en anuncios: la licencia cubre la foto, no la imagen del jugador.
 
 | Pedido | Motivo | Cuándo |
 |---|---|---|
 | Rankings y fichas de jugador, radares, duelos, alineaciones | Requieren apifootball.com ($21/mes) | Fase 5A |
 | Tiros, posesión, tarjetas y córners en la simulación | Hoy solo tenemos goles | Por revisar en la 5A |
-| xG, xGA y posesión de equipos | Ya hay fuente (FPL-Core-Insights) | Siguiente paso |
-| PPDA, regates y valor de mercado | La fuente no los trae | Sin fecha |
+| Mapa de tiros, alineaciones y regates | Ya hay fuente (PitchAPI) | Siguiente paso |
+| Valor de mercado | Sin fuente | Sin fecha |
 
 ## Fases
 

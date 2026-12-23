@@ -1,0 +1,141 @@
+"""Metricas avanzadas de equipo (xG, PPDA, Field Tilt...) de PitchAPI, partido a partido."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+import httpx
+import psycopg
+from psycopg.types.json import Jsonb
+
+from futbol import http, teams
+
+SOURCE = "pitchapi"
+URL = "https://api.pitchapi.dev/v1"
+# Se vuelve a pedir un partido hasta dos dias despues: la fuente puede corregirlo.
+SETTLED = timedelta(days=2)
+# Nuestra columna: clave de la fuente en las estadisticas del partido.
+STATS = {
+    "xg": "expected_goals",
+    "xg_set_piece": "expected_goals_set_play",
+    "xg_on_target": "expected_goals_on_target",
+    "possession": "BallPossesion",
+}
+# Nuestra columna: grupo y campo en las metricas avanzadas.
+ADVANCED = {
+    "field_tilt": ("territory", "field_tilt"),
+    "opponent_passes": ("defending", "opponent_passes"),
+    "defensive_actions": ("defending", "defensive_actions"),
+    "progressive_passes": ("passing", "progressive_passes"),
+    "direct_attacks": ("tempo", "direct_attacks"),
+}
+COLUMNS = (*STATS, *ADVANCED)
+
+
+@dataclass(frozen=True)
+class Result:
+    loaded: int
+    skipped: list[str]
+    late: int  # terminados hace mas de dos dias y todavia sin metricas
+
+
+def metrics(advanced: dict, stats: dict) -> list[dict[str, float]] | None:
+    """Local y visitante, o None si falta alguna cifra."""
+    ids = [stats[side]["id"] for side in ("home_team", "away_team")]
+    if [t["team"]["id"] for t in advanced["teams"]] != ids:
+        return None
+    items = {
+        item["key"]: item
+        for period in stats["periods"]
+        if period["period"] == "All"
+        for group in period["groups"]
+        for item in group["items"]
+    }
+    result = []
+    for team, side in zip(advanced["teams"], ("home", "away"), strict=True):
+        values = {column: items.get(key, {}).get(side) for column, key in STATS.items()}
+        values |= {c: (team.get(group) or {}).get(key) for c, (group, key) in ADVANCED.items()}
+        if any(v in (None, "") for v in values.values()) or not values["defensive_actions"]:
+            return None
+        result.append({column: float(value) for column, value in values.items()})
+    return result
+
+
+def load(
+    conn: psycopg.Connection, client: httpx.Client, key: str, season: str, now: datetime
+) -> Result:
+    def get(path: str, params: dict | None = None) -> dict:
+        response = http.get(client, URL + path, params, {"X-API-KEY": key})
+        return response.json()["data"]
+
+    def details(match_id: str) -> tuple[dict, dict] | None:
+        try:
+            return get(f"/matches/{match_id}/advanced"), get(f"/matches/{match_id}/stats")
+        except http.ApiError:
+            return None  # se reintenta al dia siguiente; si dura, cuenta como retraso
+
+    [league] = [
+        x["id"]
+        for x in get("/leagues")["leagues"]
+        if (x["name"], x["country_code"]) == ("Premier League", "ENG")
+    ]
+    years = f"{season[:4]}/{int(season[:4]) + 1}"
+    theirs = get(f"/leagues/{league}/matches", {"season": years})["matches"]
+    names = {m[side]["name"] for m in theirs for side in ("home_team", "away_team")}
+    ids = teams.resolve(conn, SOURCE, names)
+    ours = {
+        (home, away): (id_, goals, loaded_at is not None and loaded_at >= kickoff + SETTLED)
+        for id_, home, away, *goals, kickoff, loaded_at in conn.execute(
+            "select m.id, home_team_id, away_team_id, home_goals, away_goals, m.kickoff_at,"
+            " p.loaded_at from matches m join seasons s on s.id = m.season_id"
+            " join competitions c on c.id = s.competition_id"
+            " left join internal.pitchapi_matches p on p.match_id = m.id"
+            " where c.code = 'PL' and s.label = %s and m.status = 'finished'",
+            [season],
+        )
+    }
+    wanted, skipped = [], []
+    for m in theirs:
+        pair = tuple(ids[m[side]["name"]] for side in ("home_team", "away_team"))
+        title = f"{m['home_team']['name']} - {m['away_team']['name']}"
+        match = ours.get(pair)
+        if not match or match[1] != [m["score_home"], m["score_away"]]:
+            skipped.append(title)
+        elif not match[2]:
+            wanted.append((match[0], pair, title, m["id"]))
+    with ThreadPoolExecutor(4) as pool:
+        answers = list(pool.map(lambda w: details(w[3]), wanted))
+    loaded = 0
+    for (match_id, pair, title, _), answer in zip(wanted, answers, strict=True):
+        sides = answer and metrics(*answer)
+        if not sides:
+            skipped.append(title)
+            continue
+        _save(conn, match_id, pair, sides, answer, now)
+        loaded += 1
+    [late] = conn.execute(
+        "select count(*) from matches m join seasons s on s.id = m.season_id"
+        " join competitions c on c.id = s.competition_id"
+        " where c.code = 'PL' and s.label = %s and m.status = 'finished' and m.kickoff_at < %s"
+        " and not exists (select from team_match_metrics t where t.match_id = m.id)",
+        [season, now - SETTLED],
+    ).fetchone()
+    return Result(loaded, skipped, late)
+
+
+def _save(conn, match_id: int, pair: tuple, sides: list[dict], answer: tuple, now) -> None:
+    with conn.transaction():
+        conn.execute(
+            "insert into internal.pitchapi_matches (match_id, advanced, stats, loaded_at)"
+            " values (%s, %s, %s, %s) on conflict (match_id) do update set"
+            " advanced = excluded.advanced, stats = excluded.stats, loaded_at = excluded.loaded_at",
+            [match_id, *map(Jsonb, answer), now],
+        )
+        for team_id, values in zip(pair, sides, strict=True):
+            conn.execute(
+                f"insert into team_match_metrics (match_id, team_id, {', '.join(COLUMNS)})"
+                f" values (%s, %s, {', '.join(['%s'] * len(COLUMNS))})"
+                " on conflict (match_id, team_id) do update set "
+                + ", ".join(f"{c} = excluded.{c}" for c in COLUMNS),
+                [match_id, team_id, *(values[c] for c in COLUMNS)],
+            )
