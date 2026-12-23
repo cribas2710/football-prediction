@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { SideMetrics } from "@/lib/advanced";
 import { decimal, percent } from "@/lib/format";
 import { kitOf, shortName } from "@/lib/kits";
 import { leagueByCode } from "@/lib/leagues";
@@ -45,14 +44,14 @@ export const shareOf = (m: Matrix, when: (h: number, a: number) => boolean) => {
   return yes / all;
 };
 
-function play(xi: readonly [Lineup, Lineup], matrix: Matrix, lambdas: Score, metrics: { home: SideMetrics; away: SideMetrics }, single: boolean): Run {
+function play(xi: readonly [Lineup, Lineup], matrix: Matrix, lambdas: Score, ball: number, single: boolean): Run {
   const random = Math.random;
   const counts = simulate(matrix, TIMES);
   // Rapida: el marcador mas frecuente. Minuto a minuto: un partido cualquiera de los simulados.
   const { home, away } = topScores(single ? simulate(counts, 1) : counts, 1)[0];
   const score = { home, away };
   const events = matchEvents(xi, score, random);
-  const box = boxScore(metrics, lambdas, score, events, random);
+  const box = boxScore(ball, lambdas, score, events, random);
   return {
     counts, score, single, events, box, lambdas, share: counts[home][away] / TIMES,
     marks: ratings(xi, events, score, random), momentum: momentum(events, lambdas.home, lambdas.away, random),
@@ -61,9 +60,9 @@ function play(xi: readonly [Lineup, Lineup], matrix: Matrix, lambdas: Score, met
   };
 }
 
-export function Simulator({ match, matrix: base, xi, forms, metrics, venue, records, meetings }: {
+export function Simulator({ match, matrix: base, xi, forms, ball, venue, records, meetings }: {
   match: Match & { forecast: Probabilities }; matrix: Matrix; xi: readonly [Lineup, Lineup]; forms: [Result[], Result[]];
-  metrics: { home: SideMetrics; away: SideMetrics }; venue: string; records: [Backtest, Backtest]; meetings: Match[];
+  ball: number; venue: string; records: [Backtest, Backtest]; meetings: Match[];
 }) {
   const [phase, setPhase] = useState<"ready" | "running" | "done">("ready");
   const [progress, setProgress] = useState(0);
@@ -84,7 +83,7 @@ export function Simulator({ match, matrix: base, xi, forms, metrics, venue, reco
 
   const start = () => {
     cancelAnimationFrame(frame.current);
-    setRun(play(xi, matrix, lambdas, metrics, mode === "visual"));
+    setRun(play(xi, matrix, lambdas, ball, mode === "visual"));
     setPhase("running");
     setProgress(0);
     setTab("lineups");

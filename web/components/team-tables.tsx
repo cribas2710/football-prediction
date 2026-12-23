@@ -21,7 +21,10 @@ const tell = (text: string, ...metrics: Metric[]) => [text, note(metrics) && `${
 const columnsFor = (each: boolean): Record<string, TableColumn<Ranked>> => {
   const scale = (n: number, r: Ranked) => (each ? per90(n, r.played) : n);
   const show = (n: number, r: Ranked, digits = 1) => decimal(scale(n, r), each ? 2 : digits);
-  const gap = (a: number, b: number, r: Ranked) => scale(a, r) - scale(b, r);
+  // Las metricas esperadas se reparten entre los partidos que las tienen.
+  const expected = (n: number, r: Ranked) => (each && r.measured ? per90(n, r.measured) : n);
+  const showExpected = (n: number, r: Ranked) => decimal(expected(n, r), each ? 2 : 1);
+  const gap = (a: number, b: number, r: Ranked) => expected(a, r) - expected(b, r);
   const strong = "font-semibold";
   return {
     pos: { key: "pos", label: "Pos", name: "Posición", help: "Lugar en la tabla elegida.", lowerIsBetter: true, value: (r) => r.pos, cell: (r) => <span className="text-soft">{r.pos}</span>, className: "w-14 pl-3" },
@@ -29,15 +32,15 @@ const columnsFor = (each: boolean): Record<string, TableColumn<Ranked>> => {
     gf: { key: "gf", label: "GF", name: "Goles a favor", help: "Goles que ha marcado.", value: (r) => scale(r.goalsFor, r), cell: (r) => show(r.goalsFor, r, 0) },
     gc: { key: "gc", label: "GC", name: "Goles en contra", help: "Goles que ha recibido. Menos es mejor.", lowerIsBetter: true, value: (r) => scale(r.goalsAgainst, r), cell: (r) => show(r.goalsAgainst, r, 0) },
     dg: { key: "dg", label: "DG", name: "Diferencia de goles", help: "GF − GC.", value: (r) => r.goalsFor - r.goalsAgainst, cell: (r) => signed(r.goalsFor - r.goalsAgainst) },
-    xg: { key: "xg", label: "xG", name: "Goles esperados", help: tell("Goles que merecía según la calidad de sus tiros.", "xg"), value: (r) => scale(r.xg, r), cell: (r) => show(r.xg, r) },
-    gxg: { key: "gxg", label: "G − xG", name: "Goles menos esperados", help: tell("GF − xG. Positivo: marca más de lo que genera.", "xg"), value: (r) => gap(r.goalsFor, r.xg, r), cell: (r) => <Delta value={gap(r.goalsFor, r.xg, r)} digits={each ? 2 : 1} /> },
-    xga: { key: "xga", label: "xGA", name: "Goles esperados en contra", help: tell("xG que concede a sus rivales. Menos es mejor.", "xga"), lowerIsBetter: true, value: (r) => scale(r.xga, r), cell: (r) => show(r.xga, r) },
+    xg: { key: "xg", label: "xG", name: "Goles esperados", help: tell("Goles que se esperaban por la calidad de sus tiros.", "xg"), value: (r) => expected(r.xg, r), cell: (r) => showExpected(r.xg, r) },
+    gxg: { key: "gxg", label: "G − xG", name: "Goles menos esperados", help: tell("GF − xG. Positivo: marca más de lo que genera.", "xg"), value: (r) => gap(r.measuredGoals, r.xg, r), cell: (r) => <Delta value={gap(r.measuredGoals, r.xg, r)} digits={each ? 2 : 1} /> },
+    xga: { key: "xga", label: "xGA", name: "Goles esperados en contra", help: tell("xG que concede a sus rivales. Menos es mejor.", "xga"), lowerIsBetter: true, value: (r) => expected(r.xga, r), cell: (r) => showExpected(r.xga, r) },
     xgd: { key: "xgd", label: "xGD", name: "Diferencia de goles esperados", help: tell("xG − xGA.", "xg", "xga"), value: (r) => gap(r.xg, r.xga, r), cell: (r) => <Delta value={gap(r.xg, r.xga, r)} digits={each ? 2 : 1} /> },
     pts: { key: "pts", label: "Pts", name: "Puntos", help: "Victoria 3, empate 1, derrota 0.", value: (r) => r.points, cell: (r) => <span className={strong}>{r.points}</span> },
     xpts: { key: "xpts", label: "xPts", name: "Puntos esperados", help: tell("Puntos que daban las probabilidades de nuestro modelo antes de cada partido.", "xpts"), value: (r) => r.xpts, cell: (r) => <span className={strong}>{decimal(r.xpts)}</span> },
     dif: { key: "dif", label: "Dif.", name: "Diferencia de puntos", help: "Pts − xPts. Positivo: suma más de lo esperado.", value: (r) => r.ptsDiff, cell: (r) => <Delta value={r.ptsDiff} />, className: "pr-3" },
     possession: { key: "possession", label: "Posesión %", name: "Posesión media", help: tell("Parte del tiempo con el balón.", "possession"), value: (r) => r.possession, cell: (r) => `${decimal(r.possession)}%` },
-    ppda: { key: "ppda", label: "PPDA", name: "Pases por acción defensiva", help: tell("Pases que deja dar al rival antes de presionar. Menos es más presión.", "ppda"), lowerIsBetter: true, value: (r) => r.ppda, cell: (r) => decimal(r.ppda) },
+    ppda: { key: "ppda", label: "PPDA", name: "Pases por acción defensiva", help: tell("Pases del rival por cada acción defensiva, lejos de la portería propia. Menos es más presión.", "ppda"), lowerIsBetter: true, value: (r) => r.ppda, cell: (r) => decimal(r.ppda) },
   };
 };
 

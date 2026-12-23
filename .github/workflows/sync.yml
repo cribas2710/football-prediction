@@ -31,3 +31,7 @@ jobs:
         if: ${{ !cancelled() }}
       - run: futbol team-stats
         if: ${{ !cancelled() }}
+      - run: futbol metrics
+        if: ${{ !cancelled() }}
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}

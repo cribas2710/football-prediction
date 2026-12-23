@@ -7,7 +7,7 @@
 - `lib/stats.ts`: tabla, tendencias, aciertos y calibración.
 - `lib/data.ts`: lectura de Supabase (se renueva cada 5 minutos).
 - `lib/data-source.ts`: qué métricas son reales y cuáles simuladas. Al poner `isSimulated: false` desaparecen sus avisos; antes hay que conectar los datos reales.
-- `lib/advanced.ts` y `lib/match-sim.ts`: métricas avanzadas y jugadas simuladas.
+- `lib/advanced.ts`: tabla de equipos con métricas reales de PitchAPI. `lib/match-sim.ts`: jugadas simuladas del simulador.
 - `data/profiles.json`: edad, altura y país de Wikidata. Se renueva con `.venv/Scripts/futbol profiles`.
 - Estadísticas de jugador: tabla `player_stats` de Supabase, que llena `.venv/Scripts/futbol stats` cada día.
 - `data/players.json`: goleadores y plantillas reales. Se renueva desde la raíz con `.venv/Scripts/futbol players`.

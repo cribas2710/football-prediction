@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advancedTable, matchMetrics, percentile } from "./advanced.ts";
+import { advancedTable, percentile } from "./advanced.ts";
 import { anySimulated, DATA_SOURCE_STATUS, note } from "./data-source.ts";
+import { decimal, signed } from "./format.ts";
 import { firstDirection, sortRows, type Column } from "./sorting.ts";
 import { surname } from "./players.ts";
 import { lineup } from "./lineup.ts";
 import { backtest, matchEvents, momentum, ratings, tacticalMatrix } from "./match-sim.ts";
 import { seeded } from "./random.ts";
-import type { Match } from "./types.ts";
+import type { Match, TeamMetrics } from "./types.ts";
 
 const teams = [1, 2, 3, 4].map((id) => ({ id, name: `Club ${id}` }));
 const f = { p_home: 0.5, p_draw: 0.3, p_away: 0.2, p_over25: 0.5, p_btts: 0.5, lambda_home: 1.8, lambda_away: 0.9 };
@@ -19,25 +20,42 @@ const game = (h: number, a: number, goals: [number, number] | null = [2, 1]): Ma
 });
 const season = [game(0, 1), game(2, 3, [0, 0]), game(1, 2, [3, 1]), game(3, 0, [0, 4]), game(0, 2, null)];
 
-test("las metricas simuladas no cambian al recargar y cuadran entre rivales", () => {
-  const m = matchMetrics(season[0]);
-  assert.deepEqual(m, matchMetrics(season[0]));
-  assert.ok(Math.abs(m.home.possession + m.away.possession - 100) < 1e-9);
-  assert.ok(Math.abs(m.home.fieldTilt + m.away.fieldTilt - 100) < 1e-9);
+const side = (match_id: number, team: number, xg: number, extra: Partial<TeamMetrics> = {}): TeamMetrics => ({
+  match_id, team_id: team, xg, xg_set_piece: 0.25, xg_on_target: 1.1, possession: 50, field_tilt: 50,
+  opponent_passes: 300, defensive_actions: 30, progressive_passes: 20, direct_attacks: 8, ...extra,
 });
+const metrics = season.slice(0, 4).flatMap((m, i) => [
+  side(m.id, m.home.id, 1.23 + i, { possession: 60 }), side(m.id, m.away.id, 0.87, { possession: 40, opponent_passes: 100, defensive_actions: 20 }),
+]);
 
 test("las diferencias salen exactas de los valores que se muestran", () => {
-  const rows = advancedTable(season);
+  const rows = advancedTable(season, metrics);
   assert.equal(rows.length, 4);
   for (const r of rows) {
     for (const v of [r.xg, r.xga, r.xpts]) assert.equal(v, Number(v.toFixed(1)));
+    assert.equal(r.measured, r.played);
     assert.equal(r.gDiff.toFixed(1), (r.goalsFor - r.xg).toFixed(1));
     assert.equal(r.xgd.toFixed(1), (r.xg - r.xga).toFixed(1));
     assert.equal(r.ptsDiff.toFixed(1), (r.points - r.xpts).toFixed(1));
     assert.equal(r.prevented.toFixed(1), (r.psxg - r.goalsAgainst).toFixed(1));
   }
-  const sum = (k: "xg" | "xga") => rows.reduce((s, r) => s + r[k], 0);
-  assert.ok(Math.abs(sum("xg") - sum("xga")) < 0.5);
+});
+
+test("el xGA es el xG del rival y el PPDA suma la temporada", () => {
+  const club1 = advancedTable(season, metrics).find((r) => r.team.id === 1)!; // casa en el primero, fuera en el cuarto
+  assert.deepEqual([club1.xg, club1.xga], [2.1, 5.1]);
+  assert.equal(club1.possession, 50);
+  assert.equal(club1.ppda, 8); // (300 + 100) / (30 + 20), no la media de 10 y 5
+});
+
+test("un partido sin metricas no cuenta como cero", () => {
+  const rows = advancedTable(season, metrics.filter((m) => m.match_id !== season[0].id));
+  const club1 = rows.find((r) => r.team.id === 1)!;
+  assert.deepEqual([club1.played, club1.measured, club1.measuredGoals], [2, 1, 4]);
+  assert.equal(club1.gDiff, 3.1); // solo los 4 goles del partido medido
+  const none = advancedTable(season, [])[0];
+  assert.ok(Number.isNaN(none.xg) && Number.isNaN(none.ppda));
+  assert.deepEqual([decimal(none.xg), signed(none.gDiff, 1)], ["–", "–"]);
 });
 
 test("percentil: el mejor 99, el peor 0, y en PPDA gana el menor", () => {
@@ -70,6 +88,8 @@ test("primer clic: de mejor a peor, tambien cuando menos es mejor", () => {
 
 test("lo que falta va al final en los dos sentidos", () => {
   for (const dir of ["asc", "desc"] as const) assert.equal(sortRows(list, columns, { key: "a", dir }).at(-1)!.n, "x");
+  const holes = list.map((r) => ({ ...r, a: r.a ?? NaN }));
+  assert.equal(sortRows(holes, columns, { key: "a", dir: "asc" }).at(-1)!.n, "x");
 });
 
 test("apellido corto para el campo", () => {

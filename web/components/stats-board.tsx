@@ -15,14 +15,17 @@ const TOPICS = [["all", "Todas"], ["xg", "xG / xPts"], ["press", "Presión & PPD
 type Topic = (typeof TOPICS)[number][0];
 const select = "h-8 rounded-lg border border-line bg-raised px-2 text-[13px] text-text";
 
-export function StatsBoard({ rows, season, rounds }: { rows: TeamStats[]; season: string; rounds: number }) {
+export function StatsBoard({ rows: all, season, rounds }: { rows: TeamStats[]; season: string; rounds: number }) {
   const [scale, setScale] = useState<"each" | "total">("total");
   const [topic, setTopic] = useState<Topic>("all");
   const [goalsBy, setGoalsBy] = useState<"goals" | "xg" | "gap">("goals");
   const [ballBy, setBallBy] = useState<"possession" | "progressive">("possession");
+  // Las metricas avanzadas llegan al dia siguiente: las graficas esperan a tenerlas.
+  const rows = all.filter((r) => r.measured);
+  const pending = all.reduce((n, r) => n + r.played - r.measured, 0) / 2;
   const each = scale === "each";
   const on = (...topics: Topic[]) => topic === "all" || topics.includes(topic);
-  const [goals, xg] = [(r: TeamStats) => (each ? per90(r.goalsFor, r.played) : r.goalsFor), (r: TeamStats) => (each ? per90(r.xg, r.played) : r.xg)];
+  const [goals, xg] = [(r: TeamStats) => (each ? per90(r.measuredGoals, r.measured) : r.measuredGoals), (r: TeamStats) => (each ? per90(r.xg, r.measured) : r.xg)];
   const order = { goals, xg, gap: (r: TeamStats) => r.gDiff }[goalsBy];
   const topGoals = Math.max(...rows.flatMap((r) => [goals(r), xg(r)]));
   const progressive = rows.map((r) => r.progressive);
@@ -34,7 +37,7 @@ export function StatsBoard({ rows, season, rounds }: { rows: TeamStats[]; season
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Estadísticas Avanzadas</h1>
-          <p className="mt-1 text-sm text-soft">Análisis y métricas esperadas • {name} • {rounds} jornadas completadas</p>
+          <p className="mt-1 text-sm text-soft">Análisis y métricas esperadas • {name} • {rounds} jornadas completadas{pending > 0 && ` • Métricas avanzadas pendientes de ${pending} ${pending === 1 ? "partido" : "partidos"}`}</p>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2.5">
           <div className="flex rounded-xl border border-line bg-ink/60 p-1 text-[13px] font-medium">
@@ -47,8 +50,9 @@ export function StatsBoard({ rows, season, rounds }: { rows: TeamStats[]; season
           <Segmented label="Categoría" value={topic} onChange={setTopic} options={TOPICS} />
         </div>
       </div>
-      <div className="empty:hidden"><SimulatedBanner metrics={["xg", "xga", "psxg", "ppda", "fieldTilt", "possession", "progressivePasses"]}>Métricas estimadas por modelo predictivo (Datos simulados)</SimulatedBanner></div>
+      <div className="empty:hidden"><SimulatedBanner metrics={["xg", "xga", "psxg", "ppda", "fieldTilt", "possession", "progressivePasses"]}>Parte de estas métricas son datos simulados</SimulatedBanner></div>
 
+      {rows.length > 0 && <>
       <div className="grid grid-cols-1 gap-4 empty:hidden xl:grid-cols-2">
         {on("xg") && <GoalsChart rows={rows} each={each} />}
         {on("xg") && <PointsChart rows={rows} wide title="Puntos reales vs puntos esperados (xPts)" />}
@@ -88,7 +92,8 @@ export function StatsBoard({ rows, season, rounds }: { rows: TeamStats[]; season
         {on() && <Ranking rows={rows} kind="btts" />}
         {on() && <Ranking rows={rows} kind="over25" />}
       </div>
-      <AdvancedTable rows={rows} league={name} each={each} />
+      </>}
+      <AdvancedTable rows={all} league={name} each={each} />
     </div>
   );
 }

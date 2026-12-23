@@ -1,6 +1,6 @@
 import "server-only";
 import type { PlayerStats } from "./players.ts";
-import type { Match, Matrix, Probabilities, Team } from "./types.ts";
+import type { Match, Matrix, Probabilities, Team, TeamMetrics } from "./types.ts";
 
 const COLUMNS =
   "id,matchday,kickoff_at,kickoff_precision,status,home_goals,away_goals," +
@@ -25,6 +25,12 @@ export async function getSeason(): Promise<Match[]> {
       "&season.competition.code=eq.PL&order=kickoff_at,id",
   );
 }
+
+/** Metricas avanzadas por equipo y partido (PitchAPI). Las guarda `futbol metrics`. */
+export const getTeamMetrics = (season: string) => read<TeamMetrics[]>(
+  "team_match_metrics?select=match_id,team_id,xg,xg_set_piece,xg_on_target,possession,field_tilt,opponent_passes,defensive_actions," +
+    `progressive_passes,direct_attacks,match:matches!inner(season:seasons!inner(label))&match.season.label=eq.${season}&order=match_id,team_id`,
+);
 
 /** Totales de la temporada por jugador (FPL-Core-Insights). Los guarda `futbol stats`. */
 export const getPlayerStats = (season: string) => read<PlayerStats[]>(
